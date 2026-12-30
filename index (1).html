@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Let's Learn Together! - Primary 3 (3D Pop-up Living Book)</title>
+  <!-- Removed external Tailwind & Google Fonts CDNs for 100% offline capability -->
+  <style>
+    :root {
+      --navy: #0f2544;
+      --navy-light: #1b3b6f;
+      --turquoise: #14b8a6;
+      --turquoise-dark: #0d9488;
+      --cream: #fffaf0;
+      --cream-dark: #f3e8d2;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --slate: #475569;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', Tahoma, sans-serif;
+      color: var(--navy);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.02) 0px,
+          rgba(255,255,255,0.02) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0,0,0,0.08) 0px,
+          rgba(0,0,0,0.08) 1px,
+          transparent 1px,
+          transparent 64px
+        ),
+        radial-gradient(ellipse at 50% 25%, #8c5a34 0%, #5c3a21 55%, #2f1a0c 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-arabic { direction: rtl; font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif; }
+    .font-display { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; letter-spacing: 0.2px; }
+
+    /* Subtle desk ambient spotlight */
+    .desk-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 15%, rgba(255, 240, 200, 0.16), transparent 60%);
+      z-index: 0;
+    }
+
+    /* Offline-safe utility layout classes (replacing external Tailwind CDN) */
+    .top-header {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      padding: 0.65rem 0.75rem 0;
+    }
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: rgba(15, 37, 68, 0.96);
+      color: #fff;
+      border-radius: 16px;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: var(--navy); display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .brand h1 { margin: 0; font-size: 0.95rem; font-weight: 800; color: #fde68a; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 0.72rem; color: #cbd5e1; line-height: 1; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .ctrl-select, .ctrl-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 0.48rem 0.7rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .ctrl-select {
+      background: #1b3b6f;
+      color: #fff;
+      border: 1.5px solid rgba(45, 212, 191, 0.55);
+      max-width: 210px;
+    }
+    .ctrl-btn:active { transform: scale(0.95); }
+    .btn-speed { background: #0d9488; color: #fff; border: 1.5px solid rgba(94, 234, 212, 0.45); }
+    .btn-test { background: #f59e0b; color: var(--navy); border: 1.5px solid #fde68a; font-weight: 800; }
+    .btn-mute { background: #334155; color: #fff; border: 1.5px solid rgba(255,255,255,0.25); }
+
+    /* Diagnostic status banner */
+    .diag-banner {
+      max-width: 1120px;
+      margin: 0.45rem auto 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.32);
+      direction: rtl;
+      text-align: right;
+    }
+    .diag-banner.show { display: flex; }
+    .diag-ok { background: #ecfdf5; border: 2px solid #10b981; color: #064e3b; }
+    .diag-warn { background: #fffbeb; border: 2px solid #f59e0b; color: #78350f; }
+    .diag-err { background: #fff1f2; border: 2px solid #f43f5e; color: #881337; }
+    .diag-close {
+      background: rgba(0,0,0,0.08); border: none; border-radius: 8px;
+      padding: 2px 8px; font-weight: 800; cursor: pointer; color: inherit;
+    }
+
+    /* 3D Book Stage */
+    .book-stage {
+      perspective: 2000px;
+      perspective-origin: 50% 42%;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 0.75rem 1.25rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .book-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      position: relative;
+    }
+
+    .book-cover-frame {
+      background: linear-gradient(135deg, #0b1c36 0%, var(--navy) 50%, #15315c 100%);
+      border-radius: 18px;
+      padding: 12px 14px 16px;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.55),
+        0 10px 20px rgba(0, 0, 0, 0.4),
+        inset 0 2px 3px rgba(255, 215, 130, 0.35),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      position: relative;
+    }
+
+    .book-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      background: var(--cream);
+      border-radius: 10px;
+      min-height: 540px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .book-spread.cover-mode {
+      grid-template-columns: 1fr;
+      background: linear-gradient(145deg, #0f2544 0%, #163a6b 48%, #0d9488 100%);
+      border: 3px solid rgba(253, 230, 138, 0.65);
+    }
+    .book-spread.flipping-next { transform: rotateY(-12deg) scale(0.96); opacity: 0.45; }
+    .book-spread.flipping-prev { transform: rotateY(12deg) scale(0.96); opacity: 0.45; }
+
+    .book-page {
+      padding: 1.15rem 1.3rem 2.2rem;
+      position: relative;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(rgba(15, 37, 68, 0.03) 1px, transparent 1px),
+        linear-gradient(to right, rgba(139, 100, 50, 0.06), transparent 6%, transparent 94%, rgba(139, 100, 50, 0.08));
+      background-size: 20px 20px, 100% 100%;
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .page-left {
+      border-right: 1px solid rgba(15, 37, 68, 0.12);
+      box-shadow: inset -18px 0 28px -18px rgba(40, 25, 10, 0.28);
+    }
+    .page-right {
+      box-shadow: inset 18px 0 28px -18px rgba(40, 25, 10, 0.28);
+    }
+
+    .book-spine-shadow {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(30,15,5,0.18) 45%, rgba(0,0,0,0.28) 50%, rgba(30,15,5,0.15) 55%, rgba(0,0,0,0) 100%);
+      pointer-events: none; z-index: 10;
+    }
+
+    .page-corner-btn {
+      position: absolute; bottom: 0; width: 46px; height: 46px;
+      cursor: pointer; z-index: 20; transition: transform 0.2s ease;
+    }
+    .page-corner-right {
+      right: 0;
+      background: linear-gradient(315deg, #e5d5b7 0%, #e5d5b7 44%, rgba(0,0,0,0.18) 46%, transparent 50%);
+      border-bottom-right-radius: 10px;
+    }
+    .page-corner-left {
+      left: 0;
+      background: linear-gradient(45deg, #e5d5b7 0%, #e5d5b7 44%, rgba(0,0,0,0.18) 46%, transparent 50%);
+      border-bottom-left-radius: 10px;
+    }
+    .page-corner-btn:hover { transform: scale(1.16); }
+
+    /* Pop-up 3D Paper Cards */
+    .popup-card {
+      transform-style: preserve-3d;
+      transform-origin: bottom center;
+      transform: perspective(700px) rotateX(0deg) translateZ(16px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      box-shadow: 0 10px 18px -6px rgba(15, 37, 68, 0.22), 0 2px 0 rgba(255,255,255,0.85) inset;
+      animation: popUpStand 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+    }
+    .popup-card:hover {
+      transform: perspective(700px) rotateX(4deg) translateZ(24px) translateY(-2px);
+    }
+    @keyframes popUpStand {
+      0% { transform: perspective(700px) rotateX(-40deg) translateZ(0) scale(0.94); opacity: 0.5; }
+      100% { transform: perspective(700px) rotateX(0deg) translateZ(16px) scale(1); opacity: 1; }
+    }
+
+    /* Page layout helpers */
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid rgba(20, 184, 166, 0.3); padding-bottom: 0.45rem; gap: 0.5rem;
+    }
+    .unit-badge {
+      display: inline-block; background: var(--navy); color: #fde68a;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    }
+    .unit-badge.teal { background: var(--turquoise-dark); color: #fff; }
+    .unit-badge.amber { background: #f59e0b; color: var(--navy); }
+    .page-title { margin: 3px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--navy); }
+    .ar-pill {
+      font-size: 0.72rem; font-weight: 700; color: #0f766e; background: #f0fdfa;
+      border: 1px solid #99f6e4; padding: 3px 9px; border-radius: 10px;
+    }
+    .ar-pill.amber { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+
+    .box-light {
+      background: #fff; border: 2px solid #99f6e4; border-radius: 14px; padding: 0.65rem;
+    }
+    .box-amber {
+      background: linear-gradient(135deg, #fffbeb, #fff); border: 2px solid #fcd34d; border-radius: 14px; padding: 0.65rem;
+    }
+    .box-teal {
+      background: linear-gradient(135deg, #f0fdfa, #fff); border: 2px solid #5eead4; border-radius: 14px; padding: 0.65rem;
+    }
+    .box-navy {
+      background: linear-gradient(135deg, #0f2544, #1b3b6f); color: #fff;
+      border: 2px solid #fcd34d; border-radius: 14px; padding: 0.7rem;
+    }
+    .box-title { font-size: 0.76rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 0.38rem; }
+    .stack-sm { display: flex; flex-direction: column; gap: 0.38rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .page-foot { margin-top: auto; font-size: 0.68rem; font-weight: 700; color: #94a3b8; }
+    .page-foot.right { text-align: right; }
+
+    /* Clickable Audio Words & Sentences */
+    .speakable {
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      position: relative;
+      user-select: none;
+    }
+    .speakable:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 5px 12px rgba(20, 184, 166, 0.25); }
+    .speakable:active { transform: scale(0.96); }
+    .speakable.speaking-active {
+      background: linear-gradient(135deg, #fef08a, #fde047) !important;
+      color: var(--navy) !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55) !important;
+      animation: speakBounce 0.4s ease-in-out infinite alternate;
+    }
+    @keyframes speakBounce {
+      0% { transform: scale(1.02); }
+      100% { transform: scale(1.05) translateY(-1px); }
+    }
+
+    .chip-btn {
+      background: #fff; color: var(--navy); border: 2px solid #99f6e4;
+      border-radius: 11px; padding: 0.32rem 0.55rem; font-size: 0.78rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 0.28rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .chip-btn.amber { border-color: #fcd34d; background: #fffbeb; }
+    .chip-btn.rose { border-color: #fecdd3; background: #fff1f2; }
+    .chip-btn.blue { border-color: #bfdbfe; background: #eff6ff; }
+    .chip-btn.teal { border-color: #5eead4; background: #ccfbf1; }
+    .chip-btn.dark { background: #fff; color: var(--navy); border-color: #fcd34d; }
+
+    .sentence-btn {
+      width: 100%; background: #fff; color: var(--navy);
+      border: 2px solid #fcd34d; border-radius: 12px; padding: 0.45rem 0.65rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      text-align: left; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .sentence-btn.teal { border-color: #99f6e4; background: #f0fdfa; }
+    .sentence-btn.rose { border-color: #fecdd3; background: #fff1f2; }
+    .sentence-btn.blue { border-color: #bfdbfe; background: #eff6ff; }
+    .s-en { font-size: 0.8rem; font-weight: 800; color: var(--navy); line-height: 1.3; }
+    .s-ar { font-size: 0.7rem; color: var(--slate); margin-top: 2px; }
+    .s-ico {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: #fff; border: 1px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
+    }
+
+    /* Bottom Navigation */
+    .nav-bar {
+      margin-top: 0.9rem; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; gap: 0.65rem;
+    }
+    .nav-btn {
+      font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      padding: 0.6rem 1.1rem; border-radius: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3); transition: transform 0.15s ease;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-prev { background: var(--navy); color: #fff; border: 2px solid rgba(245, 158, 11, 0.65); }
+    .nav-next { background: linear-gradient(90deg, #0d9488, #14b8a6); color: #fff; border: 2px solid #fde68a; }
+    .page-ind {
+      background: var(--cream); color: var(--navy); font-weight: 800; font-size: 0.82rem;
+      padding: 0.5rem 0.9rem; border-radius: 14px; border: 2px solid var(--turquoise);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.22);
+    }
+
+    /* Floating Sound Indicator */
+    .listening-toast {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: linear-gradient(135deg, var(--navy), #1e4273);
+      color: #fff; padding: 9px 18px; border-radius: 999px;
+      border: 2px solid var(--gold); box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+      display: flex; align-items: center; gap: 10px; z-index: 100;
+      opacity: 0; pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+      max-width: 92vw;
+    }
+    .listening-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .sound-bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+    .sound-bars span { width: 3px; background: var(--gold-light); border-radius: 999px; animation: barPulse 0.7s ease-in-out infinite; }
+    .sound-bars span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+    .sound-bars span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+    @keyframes barPulse { 0%, 100% { height: 5px; } 50% { height: 16px; } }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+
+    /* Cover styles */
+    .cover-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 2rem 1.2rem; min-height: 500px; position: relative;
+    }
+    .cover-pill {
+      background: linear-gradient(90deg, #fde68a, #f59e0b); color: var(--navy);
+      padding: 0.45rem 1.1rem; border-radius: 999px; border: 3px solid #fff;
+      font-weight: 800; font-size: 0.85rem; margin-bottom: 1.2rem;
+    }
+    .cover-card {
+      background: rgba(255,255,255,0.12); border: 2px solid rgba(253, 230, 138, 0.65);
+      border-radius: 24px; padding: 1.4rem 1.8rem; max-width: 640px; margin-bottom: 1.3rem;
+    }
+    .cover-tag {
+      display: inline-block; background: #2dd4bf; color: var(--navy);
+      font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 0.6rem;
+    }
+    .cover-title { margin: 0; font-size: 2.2rem; font-weight: 900; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+    .cover-sub { margin: 0.5rem 0 0; color: #fde68a; font-size: 1.05rem; font-weight: 700; }
+    .cover-hint { margin: 0.65rem 0 0; color: #ccfbf1; font-size: 0.82rem; }
+    .cover-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .btn-open {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b); color: var(--navy);
+      font-family: inherit; font-weight: 900; font-size: 1rem;
+      padding: 0.75rem 1.6rem; border-radius: 16px; border: 2px solid #fff;
+      cursor: pointer; box-shadow: 0 10px 22px rgba(0,0,0,0.35);
+    }
+
+    /* Quiz styles */
+    .quiz-wrap { padding: 1.1rem; min-height: 500px; display: flex; flex-direction: column; gap: 0.75rem; }
+    .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+    .quiz-card { background: #fff; border: 2px solid #99f6e4; border-radius: 14px; padding: 0.65rem; }
+    .quiz-card.ok { border-color: #10b981; background: #ecfdf5; }
+    .quiz-card.bad { border-color: #f43f5e; background: #fff1f2; }
+    .opt-btn {
+      font-family: inherit; font-weight: 800; font-size: 0.78rem;
+      padding: 0.35rem 0.7rem; border-radius: 10px; border: 2px solid #cbd5e1;
+      background: #f8fafc; color: var(--navy); cursor: pointer;
+    }
+    .opt-btn.picked-ok { background: #10b981; border-color: #059669; color: #fff; }
+    .opt-btn.picked-bad { background: #f43f5e; border-color: #e11d48; color: #fff; }
+
+    @media (max-width: 820px) {
+      .book-spread { grid-template-columns: 1fr; min-height: auto; }
+      .quiz-grid { grid-template-columns: 1fr; }
+      .page-left {
+        border-right: none;
+        border-bottom: 2px dashed rgba(15, 37, 68, 0.16);
+      }
+      .book-spine-shadow { display: none; }
+      .book-page { padding: 0.95rem 0.85rem 1.7rem; }
+      .book-cover-frame { padding: 8px; }
+      .cover-title { font-size: 1.75rem; }
+    }
+    /* ============================================================
+       UPGRADE LAYER — listen & repeat, phonics, grammar, games,
+       Arabic reveal, stars & progress. All offline.
+       ============================================================ */
+
+    /* --- toolbar additions --- */
+    .ctrl-btn.btn-ar { background: #7c3aed; color: #fff; border: 1.5px solid #c4b5fd; }
+    .ctrl-btn.btn-ar.on { background: #a78bfa; color: #1e1b4b; }
+    .star-strip { display: flex; align-items: center; gap: 3px; background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(253,230,138,0.4); border-radius: 12px; padding: 3px 8px; }
+    .star-strip .st { font-size: 15px; line-height: 1; color: #475569; transition: transform .25s, color .25s, text-shadow .25s; }
+    .star-strip .st.on { color: #fbbf24; transform: scale(1.12); text-shadow: 0 0 6px rgba(251,191,36,.75); }
+    .ctrl-btn.btn-reset { background: #475569; color: #fff; border: 1.5px solid rgba(255,255,255,0.25); font-size: .72rem; }
+
+    /* --- item wrappers: word chip + sentence card --- */
+    .lr-item { position: relative; display: inline-flex; align-items: stretch; gap: 0; }
+    .lr-item.block { display: flex; width: 100%; }
+    .lr-item .speakable { flex: 1 1 auto; }
+    .lr-item .lr-mic {
+      font-family: inherit; flex: 0 0 auto; width: 30px; min-height: 32px;
+      border-radius: 0 11px 11px 0; border: 2px solid #a7f3d0; border-left: none;
+      background: linear-gradient(160deg, #ecfdf5, #d1fae5); color: #065f46;
+      font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform .12s ease, background .15s ease;
+    }
+    .lr-item .lr-mic:active { transform: scale(0.92); }
+    .lr-item .lr-mic.done { background: linear-gradient(160deg, #fef3c7, #fde68a); border-color: #f59e0b; color: #78350f; }
+    .lr-item.chip-card { border-radius: 11px; }
+    .lr-item.chip-card .chip-btn { border-radius: 11px 0 0 11px; }
+    .lr-item.sentence-card { width: 100%; }
+    .lr-item.sentence-card .sentence-btn { border-radius: 12px 0 0 12px; }
+    .lr-item.sentence-card .lr-mic { border-radius: 0 12px 12px 0; min-height: 44px; }
+
+    /* --- arabic reveal --- */
+    .ar-hidden-chip {
+      display: none; font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+      font-size: 12px; font-weight: 800; line-height: 1;
+      background: #f5f3ff; color: #6d28d9; border: 1.5px dashed #c4b5fd;
+      border-left: none; border-right: none; border-radius: 0;
+      padding: 0 5px; cursor: pointer; direction: rtl; align-items: center;
+    }
+    body.ar-hidden .lr-item:not(.ar-shown) .ar-reveal { display: none; }
+    body.ar-hidden .lr-item:not(.ar-shown) .ar-hidden-chip { display: inline-flex; }
+    body.ar-hidden .lr-item.ar-shown .ar-hidden-chip { display: none; }
+
+    /* --- phonics segments --- */
+    .seg { display: inline-block; border-radius: 5px; padding: 0 1px; transition: background .12s, color .12s, box-shadow .12s; }
+    .seg.target { color: #b45309; background: rgba(253, 230, 138, 0.55); font-weight: 900; }
+    .seg.on { background: #f59e0b !important; color: #fff !important; box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+    .wd { border-radius: 5px; transition: background .1s ease; }
+    .wd.on { background: rgba(20, 184, 166, 0.18); }
+    .ph-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; font-weight: 800; color: #0f766e; }
+    .ph-line .ph-tag { background: #ccfbf1; border: 1px solid #5eead4; border-radius: 7px; padding: 1px 6px; }
+
+    /* --- practice sheet --- */
+    .pr-backdrop {
+      position: fixed; inset: 0; z-index: 200; background: rgba(8, 20, 38, 0.62);
+      backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    .pr-backdrop.show { display: flex; animation: prFade .18s ease; }
+    @keyframes prFade { from { opacity: 0 } to { opacity: 1 } }
+    .pr-sheet {
+      width: 100%; max-width: 560px; background: var(--cream); border-radius: 22px 22px 0 0;
+      border: 3px solid var(--gold); border-bottom: none; padding: 0.9rem 1rem 1.15rem;
+      box-shadow: 0 -18px 44px rgba(0,0,0,.5); animation: prUp .26s cubic-bezier(.22,1.2,.36,1);
+      max-height: 92vh; overflow-y: auto; direction: ltr;
+    }
+    @keyframes prUp { from { transform: translateY(60px); opacity: .4 } to { transform: translateY(0); opacity: 1 } }
+    .pr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .pr-word { font-size: 1.25rem; font-weight: 900; color: var(--navy); line-height: 1.35; }
+    .pr-word.single { font-size: 1.95rem; letter-spacing: .5px; }
+    .pr-word .seg.target { color: #b45309; }
+    .pr-close {
+      font-family: inherit; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid #cbd5e1; background: #fff; font-weight: 900; cursor: pointer; color: var(--navy);
+    }
+    .pr-sub { font-size: .72rem; font-weight: 800; color: #0f766e; margin-top: 3px; }
+    .pr-ar {
+      direction: rtl; text-align: right; font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+      font-size: .88rem; color: var(--slate); margin-top: 6px; background: #f5f3ff;
+      border: 1px dashed #c4b5fd; border-radius: 10px; padding: 5px 9px; cursor: pointer;
+    }
+    .pr-ar.hidden-ar { color: #6d28d9; font-weight: 800; }
+    .pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .7rem; }
+    .pr-btn {
+      font-family: inherit; font-weight: 800; font-size: .86rem; border-radius: 14px;
+      padding: .7rem .5rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: .35rem; border: 2px solid transparent; transition: transform .12s ease, filter .15s ease;
+    }
+    .pr-btn:active { transform: scale(.96); }
+    .pr-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .pr-model { background: linear-gradient(135deg, #0d9488, #14b8a6); color: #fff; border-color: #5eead4; }
+    .pr-rec { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; border-color: #fecdd3; }
+    .pr-rec.recording { animation: recPulse 1s ease-in-out infinite; }
+    @keyframes recPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,.55) } 50% { box-shadow: 0 0 0 10px rgba(244,63,94,0) } }
+    .pr-mine { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: var(--navy); border-color: #fde68a; grid-column: 1 / -1; }
+    .pr-cmp { background: #fff; color: var(--navy); border-color: #c4b5fd; }
+    .pr-wide { grid-column: 1 / -1; }
+    .pr-status {
+      margin-top: .6rem; font-size: .8rem; font-weight: 800; color: var(--navy);
+      background: #fff; border: 2px solid #99f6e4; border-radius: 12px; padding: .45rem .7rem;
+      display: flex; align-items: center; gap: .5rem; min-height: 40px;
+    }
+    .pr-status.err { border-color: #f43f5e; background: #fff1f2; color: #881337; }
+    .pr-status.ok { border-color: #10b981; background: #ecfdf5; color: #064e3b; }
+    .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #f43f5e; animation: barPulse 0.8s infinite; flex: 0 0 auto; }
+    .pr-hint { margin-top: .5rem; font-size: .68rem; color: #64748b; line-height: 1.5; direction: rtl; text-align: right; font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif; }
+    .pr-bars { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+    .pr-bars span { width: 3px; background: #14b8a6; border-radius: 2px; height: 4px; transition: height .08s linear; }
+
+    /* --- grammar card --- */
+    .gc { margin-top: .55rem; background: #fff; border: 2px solid #c4b5fd; border-radius: 14px; padding: .55rem; }
+    .gc-title { font-size: .72rem; font-weight: 900; color: #5b21b6; margin-bottom: .4rem; display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+    .gc-tabs { display: flex; gap: 3px; }
+    .gc-tab { font-family: inherit; font-size: .62rem; font-weight: 900; padding: 2px 8px; border-radius: 8px;
+      border: 1.5px solid #ddd6fe; background: #f5f3ff; color: #5b21b6; cursor: pointer; }
+    .gc-tab.on { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .gc-subs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: .4rem; }
+    .gc-sub { font-family: inherit; font-size: .74rem; font-weight: 900; padding: .22rem .6rem; border-radius: 9px;
+      border: 2px solid #cbd5e1; background: #f8fafc; color: var(--navy); cursor: pointer; }
+    .gc-sub.on { background: var(--navy); color: #fde68a; border-color: var(--navy); }
+    .gc-out { font-size: .86rem; font-weight: 900; color: var(--navy); background: #f0fdfa;
+      border: 2px solid #99f6e4; border-radius: 11px; padding: .45rem .6rem; min-height: 38px;
+      display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+    .gc-out .verb { color: #0d9488; }
+    .gc-out .gc-say { font-size: .8rem; cursor: pointer; background: none; border: none; }
+    .gc-verbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .35rem; }
+    .gc-verb { font-family: inherit; font-size: .68rem; font-weight: 800; padding: .18rem .5rem; border-radius: 8px;
+      border: 1.5px solid #fcd34d; background: #fffbeb; color: #78350f; cursor: pointer; }
+    .gc-verb.on { background: #f59e0b; color: var(--navy); }
+
+    /* --- mini games --- */
+    .game-card { margin-top: .55rem; }
+    .game-card .g-head .badge-pill { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0f2544; }
+    .game-card .g-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+      font-size: .74rem; font-weight: 900; color: var(--navy); margin-bottom: .4rem; }
+    .g-block { background: #fff; border: 2px solid #fcd34d; border-radius: 12px; padding: .45rem .55rem; margin-bottom: .4rem; }
+    .g-block.done { border-color: #10b981; background: #ecfdf5; }
+    .g-title { font-size: .68rem; font-weight: 900; color: #92400e; margin-bottom: .3rem; }
+    .g-block.done .g-title { color: #047857; }
+    .g-sent { font-size: .84rem; font-weight: 800; color: var(--navy); line-height: 1.6; }
+    .g-gap {
+      display: inline-block; min-width: 74px; text-align: center; border-bottom: 3px solid #f59e0b;
+      color: #b45309; font-weight: 900; padding: 0 4px;
+    }
+    .g-gap.filled { border-bottom-color: #10b981; color: #047857; }
+    .g-opts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .35rem; }
+    .g-opt { font-family: inherit; font-size: .74rem; font-weight: 800; padding: .26rem .58rem; border-radius: 9px;
+      border: 2px solid #cbd5e1; background: #f8fafc; color: var(--navy); cursor: pointer; }
+    .g-opt.bad { background: #fff1f2; border-color: #f43f5e; color: #9f1239; animation: shakeX .3s; }
+    .g-opt.good { background: #10b981; border-color: #059669; color: #fff; }
+    .g-opt.caught { background: #14b8a6; border-color: #0d9488; color: #fff; }
+    @keyframes shakeX { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+    .g-note { font-size: .64rem; font-weight: 800; color: #64748b; margin-top: .3rem; direction: rtl; text-align: right; }
+    .g-block.done .g-note { color: #047857; }
+
+    /* --- progress bar --- */
+    .prog-wrap { display: flex; align-items: center; gap: .45rem; font-size: .68rem; font-weight: 800; color: #ccfbf1; }
+    .prog-track { width: 90px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #34d399); border-radius: 999px; transition: width .35s ease; }
+
+    /* --- badge --- */
+    .badge-shelf { display: flex; gap: 4px; align-items: center; }
+    .badge-pill { font-size: .62rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(253,230,138,.4); color: #fde68a; }
+
+    @media (max-width: 520px) {
+      .btn-reset .lbl { display: none; }
+      .btn-reset { padding: 0.48rem 0.6rem; }
+      .prog-track { width: 52px; }
+      .pr-grid { grid-template-columns: 1fr 1fr; }
+      .pr-word { font-size: 1.1rem; }
+      .lr-item .lr-mic { width: 30px; }
+      .prog-track { width: 60px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="desk-light"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Control Bar -->
+  <header class="top-header">
+    <div class="toolbar">
+      <div class="brand">
+        <div class="brand-icon">📘</div>
+        <div>
+          <h1>Let's Learn Together! • Primary 3</h1>
+          <p class="font-arabic">الكتاب التفاعلي ثلاثي الأبعاد - يعمل بدون إنترنت</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="unit-jump" class="ctrl-select" aria-label="Jump to Unit">
+          <option value="0">0. Cover / الغلاف</option>
+          <option value="1">1. Unit 1 (1): Greetings & Rules</option>
+          <option value="2">2. Unit 1 (2): People & Routines</option>
+          <option value="3">3. Unit 2 (1): My Family & Egypt</option>
+          <option value="4">4. Unit 2 (2): Jobs & /ph/</option>
+          <option value="5">5. Unit 3: Places, Landmarks & Zoo</option>
+          <option value="6">6. Unit 4: Feelings & Stories</option>
+          <option value="7">7. Unit 5: Teamwork & Sports</option>
+          <option value="8">8. Quick Quiz / اختبار سريع</option>
+        </select>
+
+        <button id="speed-toggle" type="button" class="ctrl-btn btn-speed">
+          <span>🐢</span>
+          <span id="speed-label">1.0x عادي</span>
+        </button>
+
+        <button id="test-sound-btn" type="button" class="ctrl-btn btn-test">
+          <span>🔊</span>
+          <span>اختبار الصوت</span>
+        </button>
+
+        <button id="mute-toggle" type="button" class="ctrl-btn btn-mute" title="Mute / Unmute">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <button id="ar-toggle" type="button" class="ctrl-btn btn-ar" title="Arabic on / off">
+          <span>🇪🇬</span>
+          <span id="ar-label">العربي: مخفي</span>
+        </button>
+
+        <div class="star-strip" id="star-strip" title="نجوم الوحدات"></div>
+
+        <div class="prog-wrap">
+          <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+          <span id="prog-label">0 / 0 متدرّب</span>
+        </div>
+
+        <span class="badge-pill" id="badge-pill">0/5 ⭐</span>
+
+        <button id="reset-progress" type="button" class="ctrl-btn btn-reset" title="Reset progress" aria-label="Reset progress">🔄 <span class="lbl">تصفير</span></button>
+      </div>
+    </div>
+
+    <!-- Diagnostic Audio Banner -->
+    <div id="diag-banner" class="diag-banner" role="status" aria-live="polite">
+      <div id="diag-message"></div>
+      <button type="button" class="diag-close" onclick="hideDiag()">✕</button>
+    </div>
+  </header>
+
+  <!-- 3D Book Stage -->
+  <main class="book-stage">
+    <div id="book-wrapper" class="book-wrapper">
+      <div class="book-cover-frame">
+        <div id="book-spread" class="book-spread"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button id="prev-btn" type="button" class="nav-btn nav-prev">
+          <span>⬅️</span>
+          <span>Previous <span class="font-arabic">/ السابق</span></span>
+        </button>
+        <div id="page-indicator" class="page-ind">Cover / الغلاف</div>
+        <button id="next-btn" type="button" class="nav-btn nav-next">
+          <span>Next <span class="font-arabic">/ التالي</span></span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Speech Indicator -->
+  <div id="listening-toast" class="listening-toast">
+    <div class="sound-bars"><span></span><span></span><span></span></div>
+    <div>
+      <div style="font-size:11px; color:#fde68a; font-weight:800;">🔊 جاري النطق...</div>
+      <div id="listening-text" style="font-size:13px; font-weight:800; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // U1. PHONICS DATA — every word is split into the sounds the
+    // book teaches, with the target letters marked.
+    // segments must join back to the exact word.
+    // =========================================================
+    const PHONICS = {
+      // /wh/ = /w/
+      what:    { tag: '/wh/ = /w/', segs: [['wh', 1], ['at', 0]] },
+      when:    { tag: '/wh/ = /w/', segs: [['wh', 1], ['en', 0]] },
+      where:   { tag: '/wh/ = /w/', segs: [['wh', 1], ['ere', 0]] },
+      whale:   { tag: '/wh/ = /w/', segs: [['wh', 1], ['ale', 0]] },
+      wheel:   { tag: '/wh/ = /w/', segs: [['wh', 1], ['eel', 0]] },
+      white:   { tag: '/wh/ = /w/', segs: [['wh', 1], ['ite', 0]] },
+      // /ph/ = /f/
+      phone:   { tag: '/ph/ = /f/', segs: [['ph', 1], ['one', 0]] },
+      photo:   { tag: '/ph/ = /f/', segs: [['ph', 1], ['o', 0], ['to', 0]] },
+      elephant:{ tag: '/ph/ = /f/', segs: [['e', 0], ['le', 0], ['ph', 1], ['ant', 0]] },
+      graph:   { tag: '/ph/ = /f/', segs: [['gr', 0], ['aph', 1]] },
+      alphabet:{ tag: '/ph/ = /f/', segs: [['al', 0], ['ph', 1], ['a', 0], ['bet', 0]] },
+      // /x/ = /gz/
+      exam:    { tag: '/x/ = /gz/', segs: [['ex', 1], ['am', 0]] },
+      exit:    { tag: '/x/ = /gz/', segs: [['ex', 1], ['it', 0]] },
+      example: { tag: '/x/ = /gz/', segs: [['ex', 1], ['am', 0], ['ple', 0]] },
+      examine: { tag: '/x/ = /gz/', segs: [['ex', 1], ['am', 0], ['ine', 0]] },
+      exist:   { tag: '/x/ = /gz/', segs: [['ex', 1], ['ist', 0]] },
+      // /ck/ = /k/
+      duck:    { tag: '/ck/ = /k/', segs: [['du', 0], ['ck', 1]] },
+      sock:    { tag: '/ck/ = /k/', segs: [['so', 0], ['ck', 1]] },
+      back:    { tag: '/ck/ = /k/', segs: [['ba', 0], ['ck', 1]] },
+      neck:    { tag: '/ck/ = /k/', segs: [['ne', 0], ['ck', 1]] },
+      truck:   { tag: '/ck/ = /k/', segs: [['tru', 0], ['ck', 1]] },
+      lock:    { tag: '/ck/ = /k/', segs: [['lo', 0], ['ck', 1]] },
+      // double consonants
+      cuff:    { tag: 'double ff', segs: [['cu', 0], ['ff', 1]] },
+      off:     { tag: 'double ff', segs: [['o', 0], ['ff', 1]] },
+      staff:   { tag: 'double ff', segs: [['sta', 0], ['ff', 1]] },
+      bell:    { tag: 'double ll', segs: [['be', 0], ['ll', 1]] },
+      pull:    { tag: 'double ll', segs: [['pu', 0], ['ll', 1]] },
+      tell:    { tag: 'double ll', segs: [['te', 0], ['ll', 1]] },
+      grass:   { tag: 'double ss', segs: [['gra', 0], ['ss', 1]] },
+      less:    { tag: 'double ss', segs: [['le', 0], ['ss', 1]] },
+      miss:    { tag: 'double ss', segs: [['mi', 0], ['ss', 1]] },
+      buzz:    { tag: 'double zz', segs: [['bu', 0], ['zz', 1]] },
+      fuzz:    { tag: 'double zz', segs: [['fu', 0], ['zz', 1]] },
+      jazz:    { tag: 'double zz', segs: [['ja', 0], ['zz', 1]] },
+      // hard c /k/
+      cat:     { tag: "hard c /k/", segs: [['c', 1], ['at', 0]] },
+      came:    { tag: "hard c /k/", segs: [['c', 1], ['ame', 0]] },
+      cold:    { tag: "hard c /k/", segs: [['c', 1], ['old', 0]] },
+      carry:   { tag: "hard c /k/", segs: [['c', 1], ['arry', 0]] },
+      // soft c /s/
+      face:    { tag: 'soft c /s/', segs: [['fa', 0], ['ce', 1]] },
+      nice:    { tag: 'soft c /s/', segs: [['ni', 0], ['ce', 1]] },
+      city:    { tag: 'soft c /s/', segs: [['c', 1], ['ity', 0]] },
+      pencil:  { tag: 'soft c /s/', segs: [['pen', 0], ['cil', 1]] },
+      // hard g /g/
+      game:    { tag: 'hard g /g/', segs: [['g', 1], ['ame', 0]] },
+      dog:     { tag: 'hard g /g/', segs: [['do', 0], ['g', 1]] },
+      gum:     { tag: 'hard g /g/', segs: [['g', 1], ['um', 0]] },
+      green:   { tag: 'hard g /g/', segs: [['g', 1], ['reen', 0]] },
+      good:    { tag: 'hard g /g/', segs: [['g', 1], ['ood', 0]] },
+      // soft g /dʒ/
+      giraffe: { tag: 'soft g /dʒ/', segs: [['g', 1], ['iraffe', 0]] },
+      egypt:   { tag: 'soft g /dʒ/', segs: [['e', 0], ['g', 1], ['ypt', 0]] },
+      page:    { tag: 'soft g /dʒ/', segs: [['pa', 0], ['ge', 1]] },
+      huge:    { tag: 'soft g /dʒ/', segs: [['hu', 0], ['ge', 1]] },
+      magic:   { tag: 'soft g /dʒ/', segs: [['ma', 0], ['g', 1], ['ic', 0]] },
+      // /ʃ/ = sh
+      brush:   { tag: '/sh/ = /ʃ/', segs: [['bru', 0], ['sh', 1]] },
+      brushes: { tag: '/sh/ = /ʃ/', segs: [['bru', 0], ['sh', 1], ['es', 0]] },
+      shy:     { tag: '/sh/ = /ʃ/', segs: [['sh', 1], ['y', 0]] },
+      short:   { tag: '/sh/ = /ʃ/', segs: [['sh', 1], ['ort', 0]] },
+      she:     { tag: '/sh/ = /ʃ/', segs: [['sh', 1], ['e', 0]] },
+      // -ed endings
+      played:  { tag: '-ed = /d/', segs: [['play', 0], ['ed', 1]] },
+      walked:  { tag: '-ed = /t/', segs: [['walk', 0], ['ed', 1]] },
+      lived:   { tag: '-ed = /d/', segs: [['liv', 0], ['ed', 1]] },
+      went:    { tag: 'irregular past', segs: [['went', 1]] },
+      was:     { tag: 'irregular past', segs: [['was', 1]] },
+      were:    { tag: 'irregular past', segs: [['were', 1]] }
+    };
+
+    function phonicsOf(word) {
+      const k = String(word).toLowerCase().replace(/[^a-z]/g, '');
+      return PHONICS[k] || null;
+    }
+
+    // =========================================================
+    // U2. MINI-GAME CONTENT — built from this book's own words
+    // =========================================================
+    const GAMES = {
+      1: {
+        blank: { before: 'Nice to ', after: ' you!', answer: 'meet', options: ['meet', 'meat', 'met'], note: 'من الدرس: Nice to meet you!' },
+        hunt: { sound: '/w/  (wh)', targets: ['whale', 'wheel', 'white'], pool: ['whale', 'wheel', 'white', 'phone', 'duck', 'bell'] }
+      },
+      2: {
+        blank: { before: 'She ', after: ' her teeth every morning.', answer: 'brushes', options: ['brush', 'brushes', 'brushing'], note: 'مع he / she / it نضيف es' },
+        hunt: { sound: '/ʃ/  (sh)', targets: ['brush', 'shy', 'short'], pool: ['brush', 'shy', 'short', 'tall', 'funny', 'polite'] }
+      },
+      3: {
+        blank: { before: 'That is Sara. ', after: ' cat is friendly.', answer: 'Her', options: ['My', 'His', 'Her'], note: 'Sara = she  →  her' },
+        hunt: { sound: '/gz/  (x)', targets: ['exam', 'exit', 'exist'], pool: ['exam', 'exit', 'exist', 'box', 'six', 'duck'] }
+      },
+      4: {
+        blank: { before: 'My aunt works as a ', after: '.', answer: 'doctor', options: ['doctor', 'driver', 'daughter'], note: 'من الدرس: Jobs in My Family' },
+        hunt: { sound: '/f/  (ph)', targets: ['phone', 'photo', 'elephant'], pool: ['phone', 'photo', 'elephant', 'father', 'farmer', 'pilot'] }
+      },
+      5: {
+        blank: { before: 'Yesterday we ', after: ' to the zoo.', answer: 'went', options: ['go', 'went', 'goed'], note: 'الماضي من go = went' },
+        hunt: { sound: '/k/  (ck)', targets: ['duck', 'sock', 'truck'], pool: ['duck', 'sock', 'truck', 'park', 'house', 'museum'] }
+      },
+      6: {
+        blank: { before: 'I was tired, ', after: ' I finished my homework.', answer: 'but', options: ['and', 'but', 'or'], note: 'but = لكن' },
+        hunt: { sound: '/s/  (soft c)', targets: ['face', 'nice', 'city', 'pencil'], pool: ['face', 'nice', 'city', 'pencil', 'cat', 'cold', 'carry'] }
+      },
+      7: {
+        blank: { before: 'Our ', after: ' helped us win the match.', answer: 'coach', options: ['coach', 'couch', 'coat'], note: 'coach = المدرب' },
+        hunt: { sound: '/dʒ/  (soft g)', targets: ['giraffe', 'Egypt', 'page', 'huge', 'magic'], pool: ['giraffe', 'Egypt', 'page', 'huge', 'magic', 'game', 'dog', 'gum', 'green'] }
+      }
+    };
+
+    // unit that each content spread belongs to (for stars)
+    const SPREAD_UNIT = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 5 };
+    const UNIT_NAMES = { 1: 'Unit 1', 2: 'Unit 2', 3: 'Unit 3', 4: 'Unit 4', 5: 'Unit 5' };
+
+    // =========================================================
+    // U3. GRAMMAR CARD SPECS
+    // sentence = subject + ' ' + verb + ' ' + rest   (unless noPrefix)
+    // =========================================================
+    const GRAMMAR_SPECS = {
+      descriptions: {
+        title: 'Present / Past: am · is · are',
+        subjects: ['I', 'He', 'She', 'They'],
+        sets: [
+          {
+            name: 'tall and friendly',
+            present: { I: ['am', 'tall and friendly.'], He: ['is', 'tall and friendly.'], She: ['is', 'tall and friendly.'], They: ['are', 'tall and friendly.'] },
+            past:    { I: ['was', 'tall and friendly.'], He: ['was', 'tall and friendly.'], She: ['was', 'tall and friendly.'], They: ['were', 'tall and friendly.'] }
+          },
+          {
+            name: 'polite',
+            present: { I: ['am', 'polite.'], He: ['is', 'polite.'], She: ['is', 'polite.'], They: ['are', 'polite.'] },
+            past:    { I: ['was', 'polite.'], He: ['was', 'polite.'], She: ['was', 'polite.'], They: ['were', 'polite.'] }
+          },
+          {
+            name: 'helpful and funny',
+            present: { I: ['am', 'helpful and funny.'], He: ['is', 'helpful and funny.'], She: ['is', 'helpful and funny.'], They: ['are', 'helpful and funny.'] },
+            past:    { I: ['was', 'helpful and funny.'], He: ['was', 'helpful and funny.'], She: ['was', 'helpful and funny.'], They: ['were', 'helpful and funny.'] }
+          }
+        ]
+      },
+      routines: {
+        title: 'Present (+s / +es) / Past',
+        subjects: ['I', 'He', 'She', 'They'],
+        sets: [
+          {
+            name: 'play football',
+            present: { I: ['play', 'football.'], He: ['plays', 'football.'], She: ['plays', 'football.'], They: ['play', 'football.'] },
+            past:    { I: ['played', 'football.'], He: ['played', 'football.'], She: ['played', 'football.'], They: ['played', 'football.'] }
+          },
+          {
+            name: 'brush my teeth',
+            present: { I: ['brush', 'my teeth.'], He: ['brushes', 'his teeth.'], She: ['brushes', 'her teeth.'], They: ['brush', 'their teeth.'] },
+            past:    { I: ['brushed', 'my teeth.'], He: ['brushed', 'his teeth.'], She: ['brushed', 'her teeth.'], They: ['brushed', 'their teeth.'] }
+          },
+          {
+            name: 'go to school',
+            present: { I: ['go', 'to school.'], He: ['goes', 'to school.'], She: ['goes', 'to school.'], They: ['go', 'to school.'] },
+            past:    { I: ['went', 'to school.'], He: ['went', 'to school.'], She: ['went', 'to school.'], They: ['went', 'to school.'] }
+          }
+        ]
+      },
+      possessives: {
+        title: 'Possessive: my · his · her · their',
+        subjects: ['I', 'He', 'She', 'They'],
+        noPrefix: true,
+        sets: [
+          {
+            name: 'cat is friendly',
+            present: { I: ['My', 'cat is friendly.'], He: ['His', 'cat is friendly.'], She: ['Her', 'cat is friendly.'], They: ['Their', 'cat is friendly.'] },
+            past: null
+          },
+          {
+            name: 'balloon is yellow',
+            present: { I: ['My', 'balloon is yellow.'], He: ['His', 'balloon is yellow.'], She: ['Her', 'balloon is yellow.'], They: ['Their', 'balloon is yellow.'] },
+            past: null
+          },
+          {
+            name: 'T-shirt is blue',
+            present: { I: ['My', 'T-shirt is blue.'], He: ['His', 'T-shirt is blue.'], She: ['Her', 'T-shirt is blue.'], They: ['Their', 'T-shirt is blue.'] },
+            past: null
+          }
+        ]
+      }
+    };
+
+    // =========================================================
+    // U4. TEXT RENDERING — words are wrapped so the speech
+    // boundary event can light up the exact word being spoken.
+    // =========================================================
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escAttr(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderWordToken(token, start, allowSeg) {
+      const m = token.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z'\u2019\-]*)([^A-Za-z]*)$/);
+      let inner = escHtml(token);
+      if (m && allowSeg) {
+        const pre = m[1], core = m[2], post = m[3];
+        const ph = phonicsOf(core);
+        if (ph) {
+          let c = start + pre.length, html = '';
+          ph.segs.forEach(function (sg) {
+            const txt = sg[0], isT = sg[1];
+            html += '<span class="seg' + (isT ? ' target' : '') + '" data-c="' + c + '" data-e="' + (c + txt.length) + '">' + escHtml(txt) + '</span>';
+            c += txt.length;
+          });
+          inner = escHtml(pre) + html + escHtml(post);
+        }
+      }
+      return '<span class="wd" data-c="' + start + '" data-e="' + (start + token.length) + '">' + inner + '</span>';
+    }
+
+    // The rendered text keeps every character of the spoken text in order,
+    // so utterance charIndex maps straight onto the spans.
+    function renderSpoken(text, allowSeg) {
+      let out = '', last = 0, m;
+      const re = /[^\s]+/g;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) out += escHtml(text.slice(last, m.index));
+        out += renderWordToken(m[0], m.index, allowSeg !== false);
+        last = m.index + m[0].length;
+      }
+      out += escHtml(text.slice(last));
+      return out;
+    }
+
+    function clearHighlights(root) {
+      if (!root) return;
+      root.querySelectorAll('.wd.on').forEach(function (n) { n.classList.remove('on'); });
+      root.querySelectorAll('.seg.on').forEach(function (n) { n.classList.remove('on'); });
+    }
+
+    // boundary -> light the word the voice is on, then its target letters
+    function highlightAt(root, charIndex) {
+      if (!root) return;
+      const words = root.querySelectorAll('.wd');
+      let hit = null;
+      for (let i = 0; i < words.length; i++) {
+        const c = +words[i].dataset.c, e = +words[i].dataset.e;
+        if (charIndex >= c && charIndex < e) { hit = words[i]; break; }
+      }
+      words.forEach(function (n) { if (n !== hit) n.classList.remove('on'); });
+      if (!hit) return;
+      hit.classList.add('on');
+      const segs = hit.querySelectorAll('.seg');
+      let segHit = null;
+      for (let i = 0; i < segs.length; i++) {
+        const c = +segs[i].dataset.c, e = +segs[i].dataset.e;
+        if (charIndex >= c && charIndex < e) { segHit = segs[i]; break; }
+      }
+      segs.forEach(function (n) { if (n !== segHit) n.classList.remove('on'); });
+      if (segHit) segHit.classList.add('on');
+    }
+
+    // =========================================================
+    // U5. SPEECH ENGINE (replaces the original speakText)
+    // =========================================================
+    let phHighlightOk = false; // did this utterance ever fire a boundary?
+
+    function speakText(text, el = null, isTest = false) {
+      if (!text) return;
+      unlockSpeechOnce();
+      clearHighlights(currentSpeakingEl);
+      if (currentSpeakingEl) currentSpeakingEl.classList.remove('speaking-active');
+      if (el) {
+        currentSpeakingEl = el;
+        el.classList.add('speaking-active');
+      }
+      const toast = document.getElementById('listening-toast');
+      const toastText = document.getElementById('listening-text');
+      if (toastText) toastText.textContent = text;
+      if (toast) toast.classList.add('show');
+      clearTimeout(toastTimer);
+
+      if (!('speechSynthesis' in window)) {
+        showDiag('err', '❌ متصفحك الحالي لا يدعم ميزة النطق الصوتي (speechSynthesis). يرجى فتح الملف في <b>Google Chrome</b>.');
+        toastTimer = setTimeout(clearSpeakingState, 1200);
+        return;
+      }
+      if (isMuted && !isTest) {
+        toastTimer = setTimeout(clearSpeakingState, 900);
+        return;
+      }
+
+      const hasArrow = text.indexOf('→') >= 0;
+      const spoken = hasArrow ? text.replace(/→/g, ' ').replace(/\s+/g, ' ').trim() : text;
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        const voice = pickBestEnglishVoice();
+        const u = new SpeechSynthesisUtterance(spoken);
+        if (voice) { u.voice = voice; u.lang = voice.lang || 'en-US'; } else { u.lang = 'en-US'; }
+        u.rate = speechRate;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+
+        phHighlightOk = false;
+        if (el && !hasArrow) {
+          u.onboundary = function (ev) {
+            if (ev && typeof ev.charIndex === 'number') {
+              phHighlightOk = true;
+              highlightAt(el, ev.charIndex);
+            }
+          };
+        }
+        u.onend = function () { clearHighlights(el); clearSpeakingState(); };
+        u.onerror = function (event) {
+          clearHighlights(el);
+          clearSpeakingState();
+          const errCode = (event && event.error) ? event.error : 'unknown';
+          if (errCode !== 'interrupted' && errCode !== 'canceled') {
+            showDiag('err', '⚠️ <b>تعذّر تشغيل الصوت.</b> رمز الخطأ: <code>' + errCode + '</code><br/>تأكد من رفع صوت الوسائط، ومن تثبيت حزمة الصوت الإنجليزي في إعدادات Text-to-speech.');
+          }
+        };
+        window.speechSynthesis.speak(u);
+        toastTimer = setTimeout(clearSpeakingState, Math.max(2500, spoken.length * 110));
+      } catch (err) {
+        clearSpeakingState();
+        showDiag('err', '❌ حدث خطأ أثناء محاولة النطق: <code>' + (err.message || err) + '</code>');
+      }
+    }
+
+    function speakItem(el) {
+      const item = el.closest ? el.closest('[data-item]') : null;
+      const text = (item && item.getAttribute('data-text')) || (el.textContent || '').trim();
+      sfx('tap');
+      speakText(text, el);
+    }
+
+    function speakPlain(text) { speakText(text, null); }
+
+    // =========================================================
+    // U6. LISTEN & REPEAT — record his voice, hear it next to
+    // the model voice. No scoring, no fake accuracy.
+    // =========================================================
+    const PR = {
+      item: null, btn: null, text: '', ar: '',
+      stream: null, rec: null, chunks: [], url: null, blob: null, cancel: false,
+      timer: null, started: 0, raf: null, actx: null, analyser: null,
+      micOK: null, lastErr: ''
+    };
+
+    function micApi() {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        return function (c) { return navigator.mediaDevices.getUserMedia(c); };
+      }
+      const legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+      if (legacy) {
+        return function (c) {
+          return new Promise(function (res, rej) { legacy.call(navigator, c, res, rej); });
+        };
+      }
+      return null;
+    }
+
+    function prErrText(name) {
+      const secure = (typeof window.isSecureContext === 'boolean') ? window.isSecureContext : null;
+      if (name === 'SecurityError' || name === 'NotSupportedError' && !micApi()) {
+        return '🔒 المتصفح بيمنع المايكروفون هنا. جرّب تفتح الملف في Google Chrome من مدير الملفات، أو شغّله من سيرفر محلي بسيط.';
+      }
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        return '🚫 إذن المايكروفون مرفوض. اضغط على علامة القفل 🔒 جنب العنوان ← المايكروفون ← السماح، وبعدين جرّب تاني.';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return '🎤 مفيش مايكروفون متاح على الجهاز.';
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return '🎤 المايكروفون مشغول بتطبيق تاني. اقفل التطبيق التاني وجرّب تاني.';
+      }
+      return '⚠️ تعذّر تشغيل المايكروفون (' + name + ').';
+    }
+
+    function buildPracticeUI() {
+      if (document.getElementById('pr-backdrop')) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'pr-backdrop';
+      wrap.className = 'pr-backdrop';
+      wrap.innerHTML = [
+        '<div class="pr-sheet" role="dialog" aria-modal="true" aria-label="Listen and repeat">',
+        '  <div class="pr-head">',
+        '    <div><div class="pr-word" id="pr-word"></div><div class="pr-sub" id="pr-sub"></div></div>',
+        '    <button type="button" class="pr-close" id="pr-close" aria-label="Close">✕</button>',
+        '  </div>',
+        '  <div class="pr-ar" id="pr-ar"></div>',
+        '  <div class="pr-grid">',
+        '    <button type="button" class="pr-btn pr-model" id="pr-model">🔊 النطق الأصلي</button>',
+        '    <button type="button" class="pr-btn pr-rec" id="pr-rec">🎤 سجّل صوتك</button>',
+        '    <button type="button" class="pr-btn pr-rec" id="pr-stop" style="display:none">⏹ إيقاف <span id="pr-time">0:00</span></button>',
+        '    <button type="button" class="pr-btn pr-mine" id="pr-mine" disabled>▶️ اسمع نفسك</button>',
+        '    <button type="button" class="pr-btn pr-cmp pr-wide" id="pr-cmp" disabled>🔁 قارن: صوتي ثم النموذج</button>',
+        '  </div>',
+        '  <div class="pr-status" id="pr-status">اضغط 🎤 وسجّل الكلمة بصوتك، وبعدين اسمع نفسك.</div>',
+        '  <div class="pr-bars" id="pr-bars" aria-hidden="true"></div>',
+        '  <div class="pr-hint" id="pr-hint">اسمع ← سجّل ← اسمع نفسك ← أعِد. مفيش درجات ولا تقييم، بس تمرين.</div>',
+        '  <audio id="pr-audio" style="display:none"></audio>',
+        '</div>'
+      ].join('\n');
+      document.body.appendChild(wrap);
+
+      document.getElementById('pr-close').addEventListener('click', closePractice);
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) closePractice(); });
+      document.getElementById('pr-model').addEventListener('click', function () {
+        if (PR.text) speakText(PR.text, PR.btn);
+      });
+      document.getElementById('pr-rec').addEventListener('click', startRecording);
+      document.getElementById('pr-stop').addEventListener('click', function () { stopRecording(false); });
+      document.getElementById('pr-mine').addEventListener('click', playMine);
+      document.getElementById('pr-cmp').addEventListener('click', comparePlay);
+      document.getElementById('pr-ar').addEventListener('click', function () {
+        this.classList.remove('hidden-ar');
+        this.textContent = PR.ar;
+      });
+    }
+
+    function prStatus(msg, cls) {
+      const el = document.getElementById('pr-status');
+      el.className = 'pr-status' + (cls ? ' ' + cls : '');
+      el.innerHTML = msg;
+    }
+
+    function openPractice(btn) {
+      buildPracticeUI();
+      const item = btn.closest('[data-item]');
+      PR.item = item; PR.btn = btn;
+      PR.text = (item && item.getAttribute('data-text')) || '';
+      PR.ar = (item && item.getAttribute('data-ar')) || '';
+      const w = document.getElementById('pr-word');
+      const single = PR.text.trim().split(/\s+/).length === 1;
+      w.classList.toggle('single', single);
+      w.innerHTML = renderSpoken(PR.text, single);
+      document.getElementById('pr-sub').textContent = '';
+      const ph = phonicsOf(PR.text);
+      if (ph) document.getElementById('pr-sub').innerHTML = '<span class="ph-tag">' + escHtml(ph.tag) + '</span>';
+
+      const arEl = document.getElementById('pr-ar');
+      if (PR.ar) {
+        arEl.style.display = 'block';
+        arEl.classList.add('hidden-ar');
+        arEl.textContent = '🇪🇬 اعرض الترجمة';
+      } else {
+        arEl.style.display = 'none';
+      }
+
+      const st = document.getElementById('pr-status');
+      st.className = 'pr-status';
+      st.innerHTML = 'اضغط 🎤 وسجّل بصوتك، وبعدين اسمع نفسك.';
+      document.getElementById('pr-mine').disabled = true;
+      document.getElementById('pr-cmp').disabled = true;
+      document.getElementById('pr-stop').style.display = 'none';
+      document.getElementById('pr-rec').style.display = '';
+      document.getElementById('pr-rec').classList.remove('recording');
+      document.getElementById('pr-audio').pause();
+      document.getElementById('pr-backdrop').classList.add('show');
+      document.getElementById('pr-hint').textContent = 'اسمع ← سجّل ← اسمع نفسك ← أعِد. مفيش درجات ولا تقييم، بس تمرين.';
+      sfx('open');
+    }
+
+    function closePractice() {
+      stopRecording(true);
+      const bd = document.getElementById('pr-backdrop');
+      if (bd) bd.classList.remove('show');
+      const a = document.getElementById('pr-audio');
+      if (a) { a.pause(); a.removeAttribute('src'); }
+      if (PR.url) { try { URL.revokeObjectURL(PR.url); } catch (e) {} PR.url = null; }
+      document.querySelectorAll('.seg.on, .wd.on').forEach(function (n) { n.classList.remove('on'); });
+    }
+
+    function pickMime() {
+      if (!window.MediaRecorder) return '';
+      const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      for (let i = 0; i < list.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+      }
+      return '';
+    }
+
+    function fmtTime(ms) {
+      const s = Math.floor(ms / 1000);
+      return '0:' + String(s).padStart(2, '0');
+    }
+
+    function startRecording() {
+      if (PR.rec && PR.rec.state === 'recording') return;
+      const get = micApi();
+      if (!get) {
+        PR.lastErr = 'no-api';
+        const insecure = (window.isSecureContext === false);
+        prStatus(insecure
+          ? '🔒 <b>الصفحة مش آمنة (http) فالمتصفح بيمنع المايكروفون.</b> افتح الملف من مدير الملفات، أو من رابط https، أو من localhost.'
+          : '🎤 <b>المتصفح ده مش بيدعم التسجيل.</b> افتح الملف في Google Chrome.', 'err');
+        document.getElementById('pr-hint').textContent = 'التسجيل محتاج Chrome أو متصفح حديث. النطق الأصلي شغال عادي من غير تسجيل.';
+        sfx('wrong');
+        return;
+      }
+      if (!window.MediaRecorder) {
+        prStatus('🎤 <b>التسجيل مش مدعوم في المتصفح ده.</b> جرّب Google Chrome.', 'err');
+        sfx('wrong');
+        return;
+      }
+      prStatus('⏳ بستأذن المايكروفون...');
+      get({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .then(function (stream) {
+          PR.stream = stream;
+          PR.micOK = true;
+          PR.chunks = [];
+          const mime = pickMime();
+          let rec;
+          try {
+            rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          } catch (e) {
+            rec = new MediaRecorder(stream);
+          }
+          PR.rec = rec;
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) PR.chunks.push(e.data); };
+          rec.onstop = finishRecording;
+          rec.start();
+          PR.started = Date.now();
+          document.getElementById('pr-rec').style.display = 'none';
+          document.getElementById('pr-stop').style.display = '';
+          document.getElementById('pr-time').textContent = '0:00';
+          prStatus('<span class="rec-dot"></span> <b>بيسجّل...</b> اتكلم بوضوح، وبعدين اضغط إيقاف.', 'ok');
+          document.getElementById('pr-hint').textContent = 'أقصى مدة 20 ثانية. اضغط ⏹ لما تخلّص.';
+          sfx('recStart');
+          startMeter(stream);
+          PR.timer = setInterval(function () {
+            const ms = Date.now() - PR.started;
+            document.getElementById('pr-time').textContent = fmtTime(ms);
+            if (ms > 20000) stopRecording(false);
+          }, 200);
+        })
+        .catch(function (err) {
+          const name = (err && err.name) || 'Error';
+          PR.lastErr = name;
+          PR.micOK = false;
+          prStatus('🎤 <b>' + escHtml(prErrText(name)) + '</b>', 'err');
+          document.getElementById('pr-hint').textContent = 'لو الملف مفتوح من مدير الملفات على أندرويد، جرّب تفتحه من تطبيق Chrome نفسه، أو استخدم رابط https. النطق الأصلي شغال في كل الحالات.';
+          sfx('wrong');
+        });
+    }
+
+    function startMeter(stream) {
+      stopMeter();
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        PR.actx = new Ctx();
+        const src = PR.actx.createMediaStreamSource(stream);
+        PR.analyser = PR.actx.createAnalyser();
+        PR.analyser.fftSize = 128;
+        src.connect(PR.analyser);
+        const data = new Uint8Array(PR.analyser.frequencyBinCount);
+        const bars = document.getElementById('pr-bars');
+        bars.innerHTML = '';
+        for (let i = 0; i < 18; i++) bars.appendChild(document.createElement('span'));
+        const nodes = Array.prototype.slice.call(bars.children);
+        function tick() {
+          if (!PR.analyser) return;
+          PR.analyser.getByteFrequencyData(data);
+          for (let i = 0; i < nodes.length; i++) {
+            const v = data[i * 2] || 0;
+            nodes[i].style.height = (3 + (v / 255) * 15).toFixed(1) + 'px';
+          }
+          PR.raf = requestAnimationFrame(tick);
+        }
+        tick();
+      } catch (e) {}
+    }
+
+    function stopMeter() {
+      if (PR.raf) { cancelAnimationFrame(PR.raf); PR.raf = null; }
+      if (PR.actx) { try { PR.actx.close(); } catch (e) {} PR.actx = null; PR.analyser = null; }
+      const bars = document.getElementById('pr-bars');
+      if (bars) bars.innerHTML = '';
+    }
+
+    function stopRecording(silent) {
+      if (silent) PR.cancel = true;
+      if (PR.timer) { clearInterval(PR.timer); PR.timer = null; }
+      stopMeter();
+      if (PR.rec && PR.rec.state === 'recording') {
+        try { PR.rec.stop(); } catch (e) {}
+        if (!silent) sfx('recStop');
+      } else if (PR.stream) {
+        PR.stream.getTracks().forEach(function (t) { t.stop(); });
+        PR.stream = null;
+      }
+      if (silent) {
+        document.getElementById('pr-rec') && (document.getElementById('pr-rec').style.display = '');
+        document.getElementById('pr-stop') && (document.getElementById('pr-stop').style.display = 'none');
+      }
+    }
+
+    function finishRecording() {
+      const cancelled = PR.cancel;
+      PR.cancel = false;
+      if (cancelled) {
+        PR.chunks = [];
+        if (PR.stream) { PR.stream.getTracks().forEach(function (t) { t.stop(); }); PR.stream = null; }
+        return;
+      }
+      const ms = Date.now() - PR.started;
+      const type = (PR.rec && PR.rec.mimeType) || 'audio/webm';
+      const blob = new Blob(PR.chunks, { type: type.split(';')[0] });
+      PR.chunks = [];
+      if (PR.stream) { PR.stream.getTracks().forEach(function (t) { t.stop(); }); PR.stream = null; }
+      document.getElementById('pr-rec').style.display = '';
+      document.getElementById('pr-stop').style.display = 'none';
+      document.getElementById('pr-rec').classList.remove('recording');
+
+      if (!blob.size || ms < 300) {
+        prStatus('🎤 التسجيل قصير جداً. جرّب تاني وخليك متكلم شوية أطول.', 'err');
+        sfx('wrong');
+        return;
+      }
+      if (PR.url) { try { URL.revokeObjectURL(PR.url); } catch (e) {} }
+      PR.blob = blob;
+      PR.url = URL.createObjectURL(blob);
+      const a = document.getElementById('pr-audio');
+      a.src = PR.url;
+      document.getElementById('pr-mine').disabled = false;
+      document.getElementById('pr-cmp').disabled = false;
+      prStatus('✅ <b>تمام! سجّلت ' + (ms / 1000).toFixed(1) + ' ثانية.</b> دوس ▶️ اسمع نفسك، أو 🔁 قارن.', 'ok');
+      document.getElementById('pr-hint').textContent = 'اسمع صوتك، وبعدين اسمع النموذج، وشوف الفرق بنفسك.';
+      sfx('ok');
+      markPracticed(PR.item);
+    }
+
+    function playMine() {
+      const a = document.getElementById('pr-audio');
+      if (!PR.url) return;
+      a.currentTime = 0;
+      a.play().catch(function () {
+        prStatus('▶️ اضغط تاني على الزرار لتشغيل التسجيل.', 'err');
+      });
+      prStatus('▶️ <b>ده صوتك.</b> قارنه بالنموذج.', 'ok');
+    }
+
+    let comparing = false;
+    function comparePlay() {
+      const a = document.getElementById('pr-audio');
+      if (!PR.url) return;
+      comparing = true;
+      prStatus('🔁 <b>أولاً صوتك...</b>');
+      a.currentTime = 0;
+      a.onended = function () {
+        a.onended = null;
+        if (!comparing) return;
+        prStatus('🔊 <b>دلوقتي النموذج...</b>');
+        speakText(PR.text, PR.btn);
+        comparing = false;
+      };
+      a.play().catch(function () { comparing = false; });
+    }
+
+    // =========================================================
+    // U7. GRAMMAR CARD — tap a subject, the verb changes and the
+    // sentence is spoken. Present and past.
+    // =========================================================
+    function buildGrammarCard(specKey) {
+      const spec = GRAMMAR_SPECS[specKey];
+      if (!spec) return null;
+      const card = document.createElement('div');
+      card.className = 'gc';
+
+      const st = { subj: spec.subjects[0], tense: 'present', set: 0 };
+
+      const hasPast = spec.sets.some(function (s) { return s.past; });
+
+      card.innerHTML =
+        '<div class="gc-title"><span>' + escHtml(spec.title) + '</span>' +
+        (hasPast ? '<div class="gc-tabs"><button type="button" class="gc-tab on" data-t="present">Present</button><button type="button" class="gc-tab" data-t="past">Past</button></div>' : '') +
+        '</div>' +
+        '<div class="gc-subs">' + spec.subjects.map(function (s, i) {
+          return '<button type="button" class="gc-sub' + (i === 0 ? ' on' : '') + '" data-s="' + escAttr(s) + '">' + escHtml(s) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="gc-out"><span class="gc-sentence"></span><button type="button" class="gc-say" aria-label="Speak">🔊</button></div>' +
+        '<div class="gc-verbs">' + spec.sets.map(function (s, i) {
+          return '<button type="button" class="gc-verb' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + escHtml(s.name) + '</button>';
+        }).join('') + '</div>';
+
+      function sentence() {
+        const set = spec.sets[st.set];
+        const table = st.tense === 'past' && set.past ? set.past : set.present;
+        const pair = table[st.subj] || ['', ''];
+        const verb = pair[0], rest = pair[1];
+        if (spec.noPrefix) return { text: verb + ' ' + rest, verb: verb };
+        return { text: st.subj + ' ' + verb + ' ' + rest, verb: verb };
+      }
+
+      function paint(say) {
+        const s = sentence();
+        const out = card.querySelector('.gc-sentence');
+        const vi = s.text.indexOf(s.verb);
+        if (vi >= 0) {
+          out.innerHTML = escHtml(s.text.slice(0, vi)) + '<span class="verb">' + escHtml(s.verb) + '</span>' + escHtml(s.text.slice(vi + s.verb.length));
+        } else {
+          out.textContent = s.text;
+        }
+        if (say) speakText(s.text, card.querySelector('.gc-sentence'));
+      }
+
+      card.querySelectorAll('.gc-sub').forEach(function (b) {
+        b.addEventListener('click', function () {
+          st.subj = b.dataset.s;
+          card.querySelectorAll('.gc-sub').forEach(function (x) { x.classList.toggle('on', x === b); });
+          sfx('tap');
+          paint(true);
+        });
+      });
+      card.querySelectorAll('.gc-tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          st.tense = b.dataset.t;
+          card.querySelectorAll('.gc-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+          sfx('tap');
+          paint(true);
+        });
+      });
+      card.querySelectorAll('.gc-verb').forEach(function (b) {
+        b.addEventListener('click', function () {
+          st.set = parseInt(b.dataset.i, 10);
+          card.querySelectorAll('.gc-verb').forEach(function (x) { x.classList.toggle('on', x === b); });
+          sfx('tap');
+          paint(true);
+        });
+      });
+      card.querySelector('.gc-say').addEventListener('click', function () {
+        const s = sentence();
+        speakText(s.text, card.querySelector('.gc-sentence'));
+      });
+
+      paint(false);
+      return card;
+    }
+
+    function grammarKeyFor(titleText) {
+      const t = String(titleText || '').toLowerCase();
+      if (t.indexOf('description') >= 0) return 'descriptions';
+      if (t.indexOf('routine') >= 0) return 'routines';
+      if (t.indexOf('possessive') >= 0) return 'possessives';
+      return null;
+    }
+
+    // =========================================================
+    // U8. MINI-GAMES — fill the blank + sound hunt, built from
+    // this book's own unit vocabulary.
+    // =========================================================
+    function buildGamesCard(spreadIndex) {
+      const g = GAMES[spreadIndex];
+      if (!g) return null;
+      const card = document.createElement('div');
+      card.className = 'popup-card box-light game-card';
+      card.setAttribute('data-games', String(spreadIndex));
+
+      const head = document.createElement('div');
+      head.className = 'g-head';
+      head.innerHTML = '<span>🎮 العب وتعلّم / Play &amp; learn</span><span class="badge-pill" data-gcount>0 / 2</span>';
+      card.appendChild(head);
+
+      // ---- game 1: fill the blank ----
+      const b = g.blank;
+      const bBlock = document.createElement('div');
+      bBlock.className = 'g-block';
+      bBlock.setAttribute('data-g', 'blank');
+      bBlock.innerHTML =
+        '<div class="g-title">1️⃣ أكمل الجملة / Fill in the blank</div>' +
+        '<div class="g-sent">' + escHtml(b.before) + '<span class="g-gap">____</span>' + escHtml(b.after) + '</div>' +
+        '<div class="g-opts">' + b.options.map(function (o) {
+          return '<button type="button" class="g-opt" data-o="' + escAttr(o) + '">' + escHtml(o) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="g-note">' + escHtml(b.note) + '</div>';
+
+      bBlock.querySelectorAll('.g-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (bBlock.classList.contains('done')) return;
+          const opt = btn.dataset.o;
+          const gap = bBlock.querySelector('.g-gap');
+          if (opt === b.answer) {
+            gap.textContent = opt;
+            gap.classList.add('filled');
+            btn.classList.add('good');
+            bBlock.classList.add('done');
+            bBlock.querySelector('.g-note').textContent = '✅ صح! ' + b.before + b.answer + b.after;
+            sfx('correct');
+            speakText(b.before + b.answer + b.after, gap);
+            gameSolved(spreadIndex, 'blank');
+            refreshGamesHead(card);
+          } else {
+            btn.classList.add('bad');
+            setTimeout(function () { btn.classList.remove('bad'); }, 400);
+            sfx('wrong');
+            bBlock.querySelector('.g-note').textContent = '❌ جرّب تاني.';
+          }
+        });
+      });
+      card.appendChild(bBlock);
+
+      // ---- game 2: sound hunt ----
+      const h = g.hunt;
+      const hBlock = document.createElement('div');
+      hBlock.className = 'g-block';
+      hBlock.setAttribute('data-g', 'hunt');
+      const pool = h.pool.slice().sort(function () { return Math.random() - 0.5; });
+      hBlock.innerHTML =
+        '<div class="g-title">2️⃣ اصطد الصوت: <b>' + escHtml(h.sound) + '</b> — اضغط كل كلمة فيها الصوت</div>' +
+        '<div class="g-opts">' + pool.map(function (w) {
+          return '<button type="button" class="g-opt" data-w="' + escAttr(w) + '">' + renderSpoken(w) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="g-note">لاقيت <b data-found>0</b> من ' + h.targets.length + '</div>';
+
+      hBlock.querySelectorAll('.g-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (hBlock.classList.contains('done')) return;
+          const w = btn.dataset.w;
+          const isTarget = h.targets.indexOf(w) >= 0;
+          if (isTarget) {
+            if (btn.classList.contains('caught')) { speakText(w, btn); return; }
+            btn.classList.add('caught');
+            sfx('correct');
+            speakText(w, btn);
+            const found = hBlock.querySelectorAll('.g-opt.caught').length;
+            hBlock.querySelector('[data-found]').textContent = String(found);
+            if (found === h.targets.length) {
+              hBlock.classList.add('done');
+              hBlock.querySelector('.g-note').innerHTML = '🏆 صطدت كل الكلمات! كلها فيها ' + escHtml(h.sound);
+              sfx('star');
+              gameSolved(spreadIndex, 'hunt');
+              refreshGamesHead(card);
+            }
+          } else {
+            btn.classList.add('bad');
+            setTimeout(function () { btn.classList.remove('bad'); }, 400);
+            sfx('wrong');
+            speakText(w, btn);
+          }
+        });
+      });
+      card.appendChild(hBlock);
+
+      // restore saved state
+      const saved = getGameState(spreadIndex);
+      if (saved.blank) {
+        const gap = bBlock.querySelector('.g-gap');
+        gap.textContent = b.answer;
+        gap.classList.add('filled');
+        bBlock.classList.add('done');
+        bBlock.querySelector('.g-note').textContent = '✅ ' + b.before + b.answer + b.after;
+        const ok = bBlock.querySelector('.g-opt[data-o="' + b.answer.replace(/"/g, '\\"') + '"]');
+        if (ok) ok.classList.add('good');
+      }
+      if (saved.hunt) {
+        h.targets.forEach(function (w) {
+          const btn = hBlock.querySelector('.g-opt[data-w="' + w.replace(/"/g, '\\"') + '"]');
+          if (btn) btn.classList.add('caught');
+        });
+        hBlock.classList.add('done');
+        hBlock.querySelector('[data-found]').textContent = String(h.targets.length);
+        hBlock.querySelector('.g-note').innerHTML = '🏆 صطدت كل الكلمات! كلها فيها ' + escHtml(h.sound);
+      }
+      refreshGamesHead(card);
+      return card;
+    }
+
+    function refreshGamesHead(card) {
+      const done = card.querySelectorAll('.g-block.done').length;
+      const pill = card.querySelector('[data-gcount]');
+      if (pill) {
+        pill.textContent = done + ' / 2';
+        pill.style.background = done === 2 ? 'rgba(16,185,129,.25)' : '';
+      }
+    }
+
+    // =========================================================
+    // U9. SOUND EFFECTS — generated with WebAudio, no files
+    // =========================================================
+    let SFX_CTX = null;
+    function audioCtx() {
+      if (SFX_CTX) return SFX_CTX;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { SFX_CTX = new Ctx(); } catch (e) { return null; }
+      return SFX_CTX;
+    }
+    function tone(freq, dur, type, gainVal, delay, slideTo) {
+      const ctx = audioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      const t0 = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gainVal || 0.12, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    function sfx(name) {
+      if (isMuted) return;
+      switch (name) {
+        case 'tap': tone(680, 0.06, 'triangle', 0.06); break;
+        case 'open': tone(520, 0.09, 'sine', 0.07); tone(780, 0.09, 'sine', 0.05, 0.05); break;
+        case 'correct': tone(660, 0.1, 'sine', 0.11); tone(990, 0.14, 'sine', 0.09, 0.09); break;
+        case 'wrong': tone(200, 0.16, 'sawtooth', 0.07, 0, 140); break;
+        case 'recStart': tone(880, 0.07, 'square', 0.05); break;
+        case 'recStop': tone(440, 0.07, 'square', 0.05); break;
+        case 'ok': tone(600, 0.08, 'sine', 0.09); tone(900, 0.12, 'sine', 0.08, 0.07); break;
+        case 'star': [660, 880, 1100, 1320].forEach(function (f, i) { tone(f, 0.16, 'sine', 0.1, i * 0.09); }); break;
+        case 'win': [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.11, i * 0.12); }); break;
+      }
+    }
+
+    // =========================================================
+    // U10. PROGRESS — stars per unit, practised words, reset
+    // =========================================================
+    const PKEY = 'p3book.upgrade.v1';
+    let PROG = { games: {}, practiced: {}, ar: 'hidden', stars: {}, badge: false };
+    let ITEM_TOTAL = 0;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(PKEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          PROG.games = p.games || {};
+          PROG.practiced = p.practiced || {};
+          PROG.ar = p.ar || 'hidden';
+          PROG.stars = p.stars || {};
+          PROG.badge = !!p.badge;
+        }
+      } catch (e) { /* private mode: run without saving */ }
+    }
+    function saveProgress() {
+      try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {}
+    }
+    function getGameState(spread) { return PROG.games[spread] || {}; }
+    function gameSolved(spread, key) {
+      if (!PROG.games[spread]) PROG.games[spread] = {};
+      if (PROG.games[spread][key]) return;
+      PROG.games[spread][key] = true;
+      saveProgress();
+      updateProgressUI();
+      checkStars();
+    }
+    function markPracticed(item) {
+      if (!item || !item.dataset.iid) return;
+      const id = item.dataset.iid;
+      if (PROG.practiced[id]) return;
+      PROG.practiced[id] = 1;
+      const mic = item.querySelector('.lr-mic');
+      if (mic) mic.classList.add('done');
+      saveProgress();
+      updateProgressUI();
+    }
+    function unitDone(u) {
+      const keys = Object.keys(SPREAD_UNIT).filter(function (k) { return SPREAD_UNIT[k] === u; });
+      return keys.length > 0 && keys.every(function (k) {
+        const g = getGameState(+k);
+        return g.blank && g.hunt;
+      });
+    }
+    function checkStars() {
+      let gained = false;
+      [1, 2, 3, 4, 5].forEach(function (u) {
+        const done = unitDone(u);
+        if (done && !PROG.stars[u]) { PROG.stars[u] = true; gained = true; }
+      });
+      if (gained) {
+        saveProgress();
+        updateProgressUI();
+        sfx('star');
+        showDiag('ok', '⭐ <b>كسبت نجمة وحدة جديدة!</b> كمّل باقي الوحدات.');
+        setTimeout(hideDiag, 3200);
+      }
+      const allDone = [1, 2, 3, 4, 5].every(function (u) { return PROG.stars[u]; });
+      if (allDone && !PROG.badge) {
+        PROG.badge = true;
+        saveProgress();
+        updateProgressUI();
+        sfx('win');
+        launchConfetti();
+        showDiag('ok', '🏅 <b>ختم الإنجاز!</b> خلّصت كل وحدات الكتاب. مبروك!');
+      }
+    }
+    function updateProgressUI() {
+      const strip = document.getElementById('star-strip');
+      if (strip) {
+        strip.innerHTML = [1, 2, 3, 4, 5].map(function (u) {
+          return '<span class="st' + (PROG.stars[u] ? ' on' : '') + '" title="' + UNIT_NAMES[u] + '">\u2605</span>';
+        }).join('');
+      }
+      const doneCount = Object.keys(PROG.practiced).length;
+      const pct = ITEM_TOTAL ? Math.min(100, Math.round((doneCount / ITEM_TOTAL) * 100)) : 0;
+      const fill = document.getElementById('prog-fill');
+      if (fill) fill.style.width = pct + '%';
+      const lbl = document.getElementById('prog-label');
+      if (lbl) lbl.textContent = doneCount + ' / ' + ITEM_TOTAL + ' متدرّب';
+      const badge = document.getElementById('badge-pill');
+      if (badge) {
+        badge.textContent = PROG.badge ? '🏅 إنجاز كامل' : (Object.keys(PROG.stars).length) + '/5 \u2605';
+      }
+    }
+    function resetProgress() {
+      if (!window.confirm('هتحذف كل النجوم والتقدّم والتدريب المسجّل. متأكد؟')) return;
+      PROG = { games: {}, practiced: {}, ar: PROG.ar, stars: {}, badge: false };
+      try { localStorage.removeItem(PKEY); } catch (e) {}
+      saveProgress();
+      updateProgressUI();
+      renderSpread(currentSpread, false);
+      sfx('ok');
+    }
+
+    // =========================================================
+    // U11. ARABIC REVEAL — hidden by default, one tap per item
+    // =========================================================
+    function applyArabicMode() {
+      const hidden = PROG.ar !== 'shown';
+      document.body.classList.toggle('ar-hidden', hidden);
+      const btn = document.getElementById('ar-toggle');
+      if (btn) {
+        btn.classList.toggle('on', !hidden);
+        const l = document.getElementById('ar-label');
+        if (l) l.textContent = hidden ? 'العربي: مخفي' : 'العربي: ظاهر';
+      }
+    }
+    function toggleArabic() {
+      PROG.ar = (PROG.ar === 'shown') ? 'hidden' : 'shown';
+      saveProgress();
+      applyArabicMode();
+      sfx('tap');
+    }
+
+    // =========================================================
+    // U12. SPREAD ENHANCEMENT — decorate what the book renders
+    // =========================================================
+    function phonicsContext(item) {
+      const box = item.closest('.box-navy, .box-teal, .box-amber, .box-light, .popup-card');
+      if (!box) return false;
+      const t = box.querySelector('.box-title');
+      const txt = t ? t.textContent : '';
+      return /phonics|hard\s*['\u2019]?\s*[cg]|soft\s*['\u2019]?\s*[cg]|double/i.test(txt);
+    }
+
+    function enhanceSpread(index) {
+      const spreadEl = document.getElementById('book-spread');
+      if (!spreadEl) return;
+      const items = spreadEl.querySelectorAll('[data-item]');
+      let n = 0;
+      items.forEach(function (item) {
+        const txt = item.getAttribute('data-text') || '';
+        if (!item.dataset.iid) item.dataset.iid = index + '-' + (n++) + '-' + txt.slice(0, 18);
+
+        // split into sounds only where the book is teaching that sound
+        const holder = item.querySelector('[data-render]');
+        if (holder) holder.innerHTML = renderSpoken(txt, phonicsContext(item));
+
+        const ar = item.getAttribute('data-ar') || '';
+        const speakBtn = item.querySelector('.speakable');
+        if (ar && !item.querySelector('.ar-hidden-chip')) {
+          const chipEl = document.createElement('button');
+          chipEl.type = 'button';
+          chipEl.className = 'ar-hidden-chip';
+          chipEl.textContent = '🇪🇬 اعرض العربي';
+          chipEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            item.classList.toggle('ar-shown');
+            sfx('tap');
+          });
+          if (speakBtn) item.insertBefore(chipEl, item.querySelector('.lr-mic'));
+          else item.appendChild(chipEl);
+        }
+        if (PROG.practiced[item.dataset.iid]) {
+          const mic = item.querySelector('.lr-mic');
+          if (mic) mic.classList.add('done');
+        }
+      });
+      computeItemTotal();
+
+      // grammar cards, appended inside the box that holds the grammar table
+      spreadEl.querySelectorAll('.box-title').forEach(function (t) {
+        if (!/grammar/i.test(t.textContent)) return;
+        const box = t.closest('.popup-card, .box-teal, .box-amber, .box-navy, .box-light');
+        if (!box || box.querySelector('.gc')) return;
+        const key = grammarKeyFor(t.textContent);
+        if (!key) return;
+        const gc = buildGrammarCard(key);
+        if (gc) box.appendChild(gc);
+      });
+
+      // mini games, at the end of the right-hand page
+      if (GAMES[index]) {
+        const page = spreadEl.querySelector('.page-right') || spreadEl.querySelector('.book-page');
+        if (page && !page.querySelector('[data-games]')) {
+          const card = buildGamesCard(index);
+          const foot = page.querySelector('.page-foot');
+          if (card) page.insertBefore(card, foot || null);
+        }
+      }
+      updateProgressUI();
+    }
+
+    let ITEM_TOTAL_DONE = false;
+    // Count every tappable word and sentence in the whole book once,
+    // by building each spread's markup off-screen.
+    function computeItemTotal() {
+      if (ITEM_TOTAL_DONE) return;
+      let n = 0;
+      spreads.forEach(function (s) {
+        if (!s.left && !s.right) return;
+        const d = document.createElement('div');
+        d.innerHTML = (s.left || '') + (s.right || '');
+        n += d.querySelectorAll('[data-item]').length;
+      });
+      ITEM_TOTAL = n;
+      ITEM_TOTAL_DONE = true;
+    }
+
+    // =========================================================
+    // U13. WIRING
+    // =========================================================
+    function revealAr(btn) {
+      const item = btn.closest('[data-item]');
+      if (!item) return;
+      item.classList.toggle('ar-shown');
+      sfx('tap');
+    }
+
+    function initUpgrade() {
+      loadProgress();
+      applyArabicMode();
+      computeItemTotal();
+      updateProgressUI();
+
+      const arBtn = document.getElementById('ar-toggle');
+      if (arBtn) arBtn.addEventListener('click', toggleArabic);
+
+      const resetBtn = document.getElementById('reset-progress');
+      if (resetBtn) resetBtn.addEventListener('click', resetProgress);
+
+      // touch scroll lock while the practice sheet is open
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const bd = document.getElementById('pr-backdrop');
+          if (bd && bd.classList.contains('show')) closePractice();
+        }
+      });
+    }
+
+    // =========================================================
+    // 1. ROCK-SOLID MOBILE WEB SPEECH API ENGINE (Android Chrome)
+    // =========================================================
+    let speechRate = 1.0; // Toggle between 1.0 and 0.7
+    let isMuted = false;
+    let currentSpeakingEl = null;
+    let toastTimer = null;
+    let availableVoices = [];
+    let selectedEnglishVoice = null;
+    let englishVoicesList = [];
+    let audioUnlocked = false;
+
+    function pickBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      availableVoices = voices;
+      englishVoicesList = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+      if (englishVoicesList.length === 0) {
+        selectedEnglishVoice = null;
+        return null;
+      }
+
+      // Priority:
+      // 1. en-US local/Google
+      // 2. en-GB
+      // 3. Any en-*
+      const enUsGoogleLocal = englishVoicesList.find(v =>
+        v.lang.toLowerCase().startsWith('en-us') &&
+        (v.localService || /google/i.test(v.name || ''))
+      );
+      const enUs = englishVoicesList.find(v => v.lang.toLowerCase().startsWith('en-us'));
+      const enGb = englishVoicesList.find(v => v.lang.toLowerCase().startsWith('en-gb'));
+
+      selectedEnglishVoice = enUsGoogleLocal || enUs || enGb || englishVoicesList[0];
+      return selectedEnglishVoice;
+    }
+
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      pickBestEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickBestEnglishVoice();
+      };
+    }
+
+    // Unlock audio/speech on very first user gesture (crucial on Android Chrome)
+    function unlockSpeechOnce() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.resume();
+          pickBestEnglishVoice();
+        }
+      } catch (e) {
+        // Ignore unlock errors silently
+      }
+    }
+    document.addEventListener('touchstart', unlockSpeechOnce, { once: true, passive: true });
+    document.addEventListener('click', unlockSpeechOnce, { once: true });
+
+    function showDiag(type, htmlMsg) {
+      const banner = document.getElementById('diag-banner');
+      const msg = document.getElementById('diag-message');
+      banner.className = 'diag-banner show ' + (type === 'ok' ? 'diag-ok' : type === 'warn' ? 'diag-warn' : 'diag-err');
+      msg.innerHTML = htmlMsg;
+    }
+    function hideDiag() {
+      document.getElementById('diag-banner').classList.remove('show');
+    }
+
+    function clearSpeakingState() {
+      const toast = document.getElementById('listening-toast');
+      toast.classList.remove('show');
+      if (currentSpeakingEl) {
+        currentSpeakingEl.classList.remove('speaking-active');
+        currentSpeakingEl = null;
+      }
+    }
+
+    function speakTextLegacy(text, el = null, isTest = false) {
+      if (!text) return;
+      unlockSpeechOnce();
+
+      if (currentSpeakingEl) currentSpeakingEl.classList.remove('speaking-active');
+      if (el) {
+        currentSpeakingEl = el;
+        el.classList.add('speaking-active');
+      }
+
+      const toast = document.getElementById('listening-toast');
+      document.getElementById('listening-text').textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+
+      if (!('speechSynthesis' in window)) {
+        showDiag('err', '❌ متصفحك الحالي لا يدعم ميزة النطق الصوتي (speechSynthesis). يرجى فتح الملف في <b>Google Chrome</b>.');
+        toastTimer = setTimeout(clearSpeakingState, 1200);
+        return;
+      }
+
+      if (isMuted && !isTest) {
+        toastTimer = setTimeout(clearSpeakingState, 900);
+        return;
+      }
+
+      try {
+        // Chrome mobile bugfix: cancel + resume before speak
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+
+        // Refresh voice list right before speaking
+        const voice = pickBestEnglishVoice();
+
+        const u = new SpeechSynthesisUtterance(text);
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang || 'en-US';
+        } else {
+          u.lang = 'en-US';
+        }
+        u.rate = speechRate;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+
+        u.onend = () => {
+          clearSpeakingState();
+        };
+
+        u.onerror = (event) => {
+          clearSpeakingState();
+          const errCode = (event && event.error) ? event.error : 'unknown';
+          if (errCode !== 'interrupted' && errCode !== 'canceled') {
+            showDiag(
+              'err',
+              `⚠️ <b>تعذّر تشغيل الصوت.</b> رمز الخطأ: <code>${errCode}</code><br/>
+               تأكد من رفع صوت الوسائط (Media)، وعدم فتح الصفحة في معاينة داخلية، ومن تثبيت حزمة الصوت الإنجليزي في إعدادات <b>Text-to-speech</b>.`
+            );
+          }
+        };
+
+        window.speechSynthesis.speak(u);
+
+        // Safety fallback timer in case Android Chrome fails to fire onend
+        toastTimer = setTimeout(clearSpeakingState, Math.max(2500, text.length * 110));
+      } catch (err) {
+        clearSpeakingState();
+        showDiag('err', `❌ حدث خطأ أثناء محاولة النطق: <code>${err.message || err}</code>`);
+      }
+    }
+
+    function runSoundTest() {
+      if (!('speechSynthesis' in window)) {
+        showDiag('err', '❌ <b>غير مدعوم:</b> هذا المتصفح لا يدعم <code>speechSynthesis</code>. افتح الملف داخل <b>Google Chrome</b>.');
+        return;
+      }
+
+      const voice = pickBestEnglishVoice();
+      const count = englishVoicesList.length;
+
+      if (count === 0) {
+        showDiag(
+          'warn',
+          `⚠️ <b>المتصفح يدعم الصوت، لكن تم اكتشاف 0 أصوات إنجليزية!</b><br/>
+           على هاتفك (أندرويد): افتح <b>الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام (Text-to-speech) ← Speech services by Google ← Settings ← Install voice data</b> وحمّل <b>English (United States)</b>. وتأكد أنك فاتح الملف في <b>Google Chrome</b> وليس معاينة داخل التطبيق.`
+        );
+      } else {
+        showDiag(
+          'ok',
+          `✅ <b>محرك الصوت يعمل!</b><br/>
+           تم اكتشاف <b>${count}</b> صوت إنجليزي على الجهاز.<br/>
+           الصوت المختار تلقائياً: <b>${voice.name}</b> (${voice.lang})`
+        );
+      }
+
+      speakText('Hello! Audio is working.', document.getElementById('test-sound-btn'), true);
+    }
+
+    // HTML helpers (offline-safe classes)
+    function chip(word, emoji = '', variant = '', sub = '') {
+      return `
+        <div class="lr-item chip-card" data-item data-text="${escAttr(word)}" data-ar="${escAttr(sub || '')}">
+          <button type="button" onclick="speakItem(this)" class="speakable chip-btn ${variant}">
+            ${emoji ? `<span>${emoji}</span>` : ''}
+            <span data-render>${escHtml(word)}</span>
+            <span style="font-size:10px;opacity:0.55;">🔊</span>
+            ${sub ? `<span class="font-arabic ar-reveal" style="font-size:10px;color:#0f766e;">(${sub})</span>` : ''}
+          </button>
+          ${sub ? `<button type="button" class="ar-hidden-chip" onclick="revealAr(this)" aria-label="Show Arabic">ع</button>` : ''}
+          <button type="button" class="lr-mic" onclick="openPractice(this)" title="اسمع وكرر" aria-label="Listen and repeat">🎤</button>
+        </div>
+      `;
+    }
+
+    function sentenceCard(text, ar = '', variant = '') {
+      return `
+        <div class="lr-item sentence-card" data-item data-text="${escAttr(text)}" data-ar="${escAttr(ar || '')}">
+          <button type="button" onclick="speakItem(this)" class="speakable sentence-btn ${variant}">
+            <div>
+              <div class="s-en" data-render>${escHtml(text)}</div>
+              ${ar ? `<div class="s-ar font-arabic ar-reveal">${ar}</div>` : ''}
+            </div>
+            <span class="s-ico">🔊</span>
+          </button>
+          ${ar ? `<button type="button" class="ar-hidden-chip" onclick="revealAr(this)" aria-label="Show Arabic">ع</button>` : ''}
+          <button type="button" class="lr-mic" onclick="openPractice(this)" title="اسمع وكرر" aria-label="Listen and repeat">🎤</button>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. BOOK SPREADS DATA (All 9 Spreads - Primary 3)
+    // =========================================================
+    const spreads = [
+      // SPREAD 0: COVER
+      {
+        label: 'Cover / الغلاف',
+        isCover: true,
+        html: `
+          <div class="cover-wrap">
+            <div class="popup-card cover-pill">⭐ Superior Series - Mr/ Abdelbary Ali ⭐</div>
+            <div class="popup-card cover-card">
+              <div class="cover-tag">EGYPTIAN PRIMARY 3 • FIRST TERM • OFFLINE</div>
+              <h2 class="cover-title">Let's Learn Together!</h2>
+              <p class="cover-sub font-arabic">الصف الثالث الابتدائي — الترم الأول (كتاب تفاعلي ناطق ثلاثي الأبعاد)</p>
+              <p class="cover-hint font-arabic">🔊 اضغط على أي كلمة أو جملة داخل الكتاب لسماع النطق الصحيح — وجرّب زر <b>اختبار الصوت</b> بالأعلى!</p>
+            </div>
+            <div class="cover-actions">
+              <button type="button" onclick="speakText('Welcome to Lets Learn Together! Primary three, First Term.', this)"
+                class="speakable chip-btn amber" style="padding:0.75rem 1.2rem;font-size:0.95rem;">
+                🔊 Listen Intro
+              </button>
+              <button type="button" onclick="goToSpread(1)" class="btn-open">
+                افتح الكتاب / Open Book 📖
+              </button>
+            </div>
+          </div>
+        `
+      },
+
+      // SPREAD 1: UNIT 1 (1)
+      {
+        label: 'Unit 1 (1): Greetings & Rules',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 1</span><h2 class="page-title">Lesson 1: Greetings</h2></div>
+            <span class="ar-pill font-arabic">التحيات</span>
+          </div>
+          <div class="popup-card box-teal">
+            <div class="box-title">👋 Tap to listen / اضغط للاستماع:</div>
+            <div class="chip-wrap">
+              ${chip('Hello!', '👋')}
+              ${chip('Good morning!', '🌅', 'amber')}
+              ${chip('How are you?', '😊')}
+              ${chip('I am fine, thank you.', '🙌')}
+              ${chip('Nice to meet you!', '🤝', 'amber')}
+              ${chip('Goodbye!', '👋', 'rose')}
+              ${chip('See you later!', '😄')}
+              ${chip('Egypt', '🇪🇬', 'amber')}
+              ${chip('name', '🏷️')}
+              ${chip('years', '🎂')}
+              ${chip('How old', '❓')}
+            </div>
+          </div>
+          <div class="popup-card box-amber stack-sm">
+            <div class="box-title">💬 Dialogue: Sara & Lina</div>
+            ${sentenceCard('Sara: Hello! My name is Sara. What is your name?', 'سارة: مرحباً! اسمي سارة. ما اسمك؟', 'teal')}
+            ${sentenceCard('Lina: Hi Sara! I am Lina. Nice to meet you!', 'لينا: أهلاً سارة! أنا لينا. سعيدة بلقائك!')}
+            ${sentenceCard('Sara: How are you? How old are you?', 'سارة: كيف حالك؟ كم عمرك؟', 'teal')}
+            ${sentenceCard('Lina: I am fine, thank you. I am eight years old.', 'لينا: أنا بخير، شكراً لك. عمري ثماني سنوات.')}
+          </div>
+          <div class="page-foot">Page 1 • Unit 1</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 1</span><h2 class="page-title">Lesson 2: Classroom Rules</h2></div>
+            <span class="ar-pill amber font-arabic">قواعد الفصل</span>
+          </div>
+          <div class="stack-sm">
+            ${sentenceCard('Be kind.', 'كن لطيفاً.', 'teal')}
+            ${sentenceCard('Raise your hand.', 'ارفع يدك.', 'teal')}
+            ${sentenceCard('Listen carefully.', 'استمع جيداً.', 'teal')}
+            ${sentenceCard('Sit down.', 'اجلس.', 'teal')}
+            ${sentenceCard("Don't shout.", 'لا تصرخ.', 'rose')}
+            ${sentenceCard('May I go to the bathroom?', 'هل يمكنني الذهاب للحمام؟')}
+            ${sentenceCard('Keep your classroom clean.', 'حافظ على نظافة فصلك.', 'teal')}
+            ${sentenceCard('Open your book.', 'افتح كتابك.', 'teal')}
+          </div>
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#fde68a;">🔤 Phonics: /wh/ = /w/</div>
+            <div class="chip-wrap">
+              ${chip('what', '❓', 'dark')}
+              ${chip('when', '⏰', 'dark')}
+              ${chip('where', '📍', 'dark')}
+              ${chip('whale', '🐋', 'dark')}
+              ${chip('wheel', '☸️', 'dark')}
+              ${chip('white', '⚪', 'dark')}
+            </div>
+          </div>
+          <div class="page-foot right">Page 2 • Unit 1</div>
+        `
+      },
+
+      // SPREAD 2: UNIT 1 (2)
+      {
+        label: 'Unit 1 (2): People & Routines',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 1 • PART 2</span><h2 class="page-title">Lesson 3: Describing People</h2></div>
+            <span class="ar-pill font-arabic">وصف الأشخاص</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('tall', '📏')} ${chip('short', '⬇️')} ${chip('curly hair', '🌀', 'amber')}
+            ${chip('straight hair', '💇', 'amber')} ${chip('brown eyes', '👀', 'amber')}
+            ${chip('friendly', '😊')} ${chip('funny', '😂')} ${chip('shy', '😳', 'rose')}
+            ${chip('helpful', '🤝')} ${chip('polite', '🙏')}
+          </div>
+          <div class="popup-card box-teal stack-sm">
+            <div class="box-title">📘 Grammar: Present Simple for Descriptions</div>
+            <div class="box-light" style="font-size:12px;font-weight:800;">
+              I <span style="color:#0d9488;">am</span> • He / She / It <span style="color:#b45309;">is</span> • You / We / They <span style="color:#1d4ed8;">are</span>
+            </div>
+            ${sentenceCard('I am tall and friendly.', 'أنا طويل وودود.', 'teal')}
+            ${sentenceCard('She is polite. She has curly hair.', 'هي مؤدبة ولديها شعر مجعد.')}
+            ${sentenceCard('They are helpful and funny.', 'هم متعاونون ومضحكون.', 'blue')}
+          </div>
+          <div class="page-foot">Page 3 • Unit 1</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 1 • PART 2</span><h2 class="page-title">Lesson 4: Daily Routines</h2></div>
+            <span class="ar-pill amber font-arabic">الروتين اليومي</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('wake up', '⏰', 'amber')} ${chip('brush my teeth', '🪥')}
+            ${chip('get dressed', '👕')} ${chip('make my bed', '🛏️', 'amber')}
+            ${chip('brush my hair', '💇')} ${chip('have breakfast', '🍳', 'amber')}
+            ${chip('go to school', '🏫')} ${chip('do my homework', '📝', 'amber')}
+          </div>
+          <div class="popup-card box-navy stack-sm">
+            <div class="box-title" style="color:#fde68a;">⭐ Grammar: Routines (+s / +es with he/she/it)</div>
+            <div style="font-size:12px;background:rgba(255,255,255,0.12);padding:6px 10px;border-radius:10px;">
+              I / You / We / They → <b>play, brush, go</b><br/>
+              He / She / It → <b>plays, brushes, goes</b>
+            </div>
+            ${sentenceCard('He wakes up at seven o clock.', 'هو يستيقظ الساعة السابعة.')}
+            ${sentenceCard('She brushes her teeth every morning.', 'هي تغسل أسنانها كل صباح.', 'teal')}
+          </div>
+          <div class="page-foot right">Page 4 • Unit 1</div>
+        `
+      },
+
+      // SPREAD 3: UNIT 2 (1)
+      {
+        label: 'Unit 2 (1): My Family & Egypt',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 2</span><h2 class="page-title">Lesson 1: Family Members</h2></div>
+            <span class="ar-pill font-arabic">أفراد العائلة</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('father', '👨')} ${chip('mother', '👩', 'rose')} ${chip('brother', '👦')}
+            ${chip('sister', '👧', 'rose')} ${chip('grandfather', '👴', 'amber')}
+            ${chip('grandmother', '👵', 'amber')} ${chip('uncle', '🧔')}
+            ${chip('aunt', '👩‍🦱', 'rose')} ${chip('cousin', '🧒')}
+          </div>
+          <div class="popup-card box-amber stack-sm">
+            <div class="box-title">🎈 Grammar: Possessive Adjectives</div>
+            <div class="chip-wrap">
+              ${chip('my', '', 'amber')} ${chip('your', '', 'teal')} ${chip('his', '', 'blue')}
+              ${chip('her', '', 'rose')} ${chip('our', '')}
+            </div>
+            ${sentenceCard('My balloon is yellow.', 'بالوني أصفر.')}
+            ${sentenceCard('Her cat is friendly.', 'قطتها ودودة.', 'rose')}
+            ${sentenceCard('His T-shirt is blue.', 'تيشيرته أزرق.', 'blue')}
+          </div>
+          <div class="page-foot">Page 5 • Unit 2</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 2</span><h2 class="page-title">Lesson 2: Traditions & Celebrations</h2></div>
+            <span class="ar-pill amber font-arabic">الأعياد</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('Eid Al-Fitr', '🌙', 'amber')} ${chip('Sham El-Nessim', '🥚', 'teal')}
+            ${chip("Mother's Day", '💐', 'rose')} ${chip('6th of October', '🇪🇬', 'amber')}
+            ${chip('soldier', '🫡')} ${chip('salted fish', '🐟')}
+            ${chip('sign', '🪧')} ${chip('riddles', '🧩', 'amber')}
+          </div>
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#fde68a;">🔤 Phonics: /x/ = /gz/</div>
+            <div class="chip-wrap" style="margin-bottom:8px;">
+              ${chip('exam', '📝', 'dark')} ${chip('exit', '🚪', 'dark')}
+              ${chip('example', '💡', 'dark')} ${chip('examine', '🔍', 'dark')}
+              ${chip('exist', '🌍', 'dark')}
+            </div>
+            <div style="font-size:12px;background:rgba(245,158,11,0.22);border:1px solid #fcd34d;border-radius:10px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>⚠️ Note: <b>exercise</b> = /ks/</span>
+              ${chip('exercise', '🏃', 'amber')}
+            </div>
+          </div>
+          <div class="page-foot right">Page 6 • Unit 2</div>
+        `
+      },
+
+      // SPREAD 4: UNIT 2 (2)
+      {
+        label: 'Unit 2 (2): Jobs & /ph/',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 2 • PART 2</span><h2 class="page-title">Lesson 3: My Family Helps Me Grow</h2></div>
+            <span class="ar-pill font-arabic">عائلتي تساعدني</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('family', '👨‍👩‍👧‍👦')} ${chip('food', '🍲', 'amber')} ${chip('story', '📖')}
+            ${chip('cook', '👩‍🍳', 'amber')} ${chip('read', '📚')}
+          </div>
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#5eead4;">🔤 Phonics: /ph/ = /f/</div>
+            <div class="chip-wrap">
+              ${chip('phone', '📱', 'dark')} ${chip('photo', '📸', 'dark')}
+              ${chip('elephant', '🐘', 'dark')} ${chip('graph', '📊', 'dark')}
+              ${chip('alphabet', '🔤', 'dark')}
+            </div>
+          </div>
+          <div class="page-foot">Page 7 • Unit 2</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 2 • PART 2</span><h2 class="page-title">Lesson 4: Jobs in My Family</h2></div>
+            <span class="ar-pill amber font-arabic">الوظائف</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('farmer', '👨‍🌾', 'amber')} ${chip('doctor', '👨‍⚕️')}
+            ${chip('teacher', '👩‍🏫', 'amber')} ${chip('baker', '🧑‍🍳', 'amber')}
+            ${chip('pilot', '👨‍✈️')}
+          </div>
+          <div class="popup-card box-amber stack-sm">
+            <div class="box-title">🔊 Click each sentence to read aloud:</div>
+            ${sentenceCard('My aunt works as a doctor.', 'عمتي تعمل طبيبة.', 'teal')}
+            ${sentenceCard('My father is a teacher.', 'والدي معلم.')}
+            ${sentenceCard('My uncle bakes delicious bread.', 'عمي يخبز خبزاً لذيذاً.')}
+            ${sentenceCard('My mother is a pilot.', 'والدتي طيارة.', 'teal')}
+          </div>
+          <div class="page-foot right">Page 8 • Unit 2</div>
+        `
+      },
+
+      // SPREAD 5: UNIT 3
+      {
+        label: 'Unit 3: Places, Landmarks & Zoo',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 3</span><h2 class="page-title">Places Around Me</h2></div>
+            <span class="ar-pill font-arabic">الأماكن حولي</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('house', '🏠')} ${chip('library', '📚')} ${chip('supermarket', '🛒', 'amber')}
+            ${chip('park', '🌳')} ${chip('train station', '🚉', 'amber')} ${chip('museum', '🏛️')}
+          </div>
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#fde68a;">🔤 Double Consonants (f, l, s, z)</div>
+            <div class="chip-wrap">
+              ${chip('cuff', '', 'dark')} ${chip('off', '', 'dark')} ${chip('staff', '', 'dark')}
+              ${chip('bell', '', 'dark')} ${chip('pull', '', 'dark')} ${chip('tell', '', 'dark')}
+              ${chip('grass', '', 'dark')} ${chip('less', '', 'dark')} ${chip('miss', '', 'dark')}
+              ${chip('buzz', '', 'dark')} ${chip('fuzz', '', 'dark')} ${chip('jazz', '', 'dark')}
+            </div>
+          </div>
+          <div class="page-foot">Page 9 • Unit 3</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 3</span><h2 class="page-title">Egypt's Landmarks & Zoo</h2></div>
+            <span class="ar-pill amber font-arabic">معالم مصر</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('Cairo Tower', '🗼', 'amber')} ${chip('Alexandria Library', '🏛️', 'teal')}
+            ${chip('The Pyramids of Giza', '🔺', 'amber')} ${chip('Nile River', '🌊', 'blue')}
+          </div>
+          <div class="box-light">
+            <div class="box-title">🔤 Phonics /ck/ = /k/:</div>
+            <div class="chip-wrap">
+              ${chip('duck', '🦆', 'teal')} ${chip('sock', '🧦', 'teal')} ${chip('back', '', 'teal')}
+              ${chip('neck', '', 'teal')} ${chip('truck', '🚚', 'teal')} ${chip('lock', '🔒', 'teal')}
+            </div>
+          </div>
+          <div class="popup-card box-amber stack-sm">
+            <div class="box-title">🦁 Lesson 4: Zoo Trip & Regular Past (-ed / -d)</div>
+            <div class="chip-wrap">
+              ${chip('zoo', '🦁')} ${chip('ticket', '🎟️')} ${chip('sandwich', '🥪')}
+              ${chip('lion', '🦁')} ${chip('elephant', '🐘')} ${chip('student', '🎒')}
+            </div>
+            <div class="chip-wrap">
+              ${chip('play → played', '⚽', 'teal')} ${chip('walk → walked', '🚶', 'teal')} ${chip('live → lived', '🏠', 'teal')}
+            </div>
+          </div>
+          <div class="page-foot right">Page 10 • Unit 3</div>
+        `
+      },
+
+      // SPREAD 6: UNIT 4
+      {
+        label: 'Unit 4: Feelings & Stories',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 4</span><h2 class="page-title">How We Feel & Past Verbs</h2></div>
+            <span class="ar-pill font-arabic">المشاعر</span>
+          </div>
+          <div class="chip-wrap">
+            ${chip('happy', '😊', 'amber')} ${chip('sad', '😢', 'blue')} ${chip('excited', '🤩', 'teal')}
+            ${chip('angry', '😠', 'rose')} ${chip('shy', '😳', 'rose')} ${chip('tired', '😴')}
+            ${chip('bored', '🥱')} ${chip('scared', '😨', 'rose')}
+          </div>
+          ${sentenceCard('How do you feel? I feel excited!', 'كيف تشعر؟ أشعر بالحماس!', 'teal')}
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#fde68a;">⭐ Irregular Past Simple Verbs</div>
+            <div class="chip-wrap">
+              ${chip('go → went', '', 'dark')} ${chip('is → was', '', 'dark')} ${chip('are → were', '', 'dark')}
+              ${chip('do → did', '', 'dark')} ${chip('have → had', '', 'dark')} ${chip('see → saw', '', 'dark')}
+              ${chip('come → came', '', 'dark')} ${chip('write → wrote', '', 'dark')}
+            </div>
+          </div>
+          <div class="page-foot">Page 11 • Unit 4</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 4</span><h2 class="page-title">Connectors & Soft/Hard C</h2></div>
+            <span class="ar-pill amber font-arabic">الروابط</span>
+          </div>
+          <div class="stack-sm">
+            ${sentenceCard('I went to the park, and I played football.', 'ذهبت إلى الحديقة ولعبت كرة القدم.', 'teal')}
+            ${sentenceCard('I was tired, but I finished my homework.', 'كنت متعباً، لكنني أنهيت واجبي.')}
+            ${sentenceCard('First we ate lunch. Then we watched a movie.', 'أولاً تناولنا الغداء. ثم شاهدنا فيلماً.', 'blue')}
+          </div>
+          <div class="grid-2">
+            <div class="box-teal">
+              <div class="box-title">Hard 'c' /k/</div>
+              <div class="chip-wrap">${chip('cat', '🐱')} ${chip('came')} ${chip('cold', '🥶')} ${chip('carry')}</div>
+            </div>
+            <div class="box-amber">
+              <div class="box-title">Soft 'c' /s/</div>
+              <div class="chip-wrap">${chip('face', '😊', 'amber')} ${chip('nice', '', 'amber')} ${chip('city', '🏙️', 'amber')} ${chip('pencil', '✏️', 'amber')}</div>
+            </div>
+          </div>
+          <div class="popup-card box-light">
+            <div class="box-title">🏆 Lesson 3: A Big Win</div>
+            <div class="chip-wrap">
+              ${chip('nervous', '😬', 'rose')} ${chip('worried', '😟', 'rose')} ${chip('team', '🤝', 'teal')}
+              ${chip('gift', '🎁', 'amber')} ${chip('goal', '⚽', 'teal')} ${chip('match', '🏟️', 'amber')}
+            </div>
+          </div>
+          <div class="page-foot right">Page 12 • Unit 4</div>
+        `
+      },
+
+      // SPREAD 7: UNIT 5
+      {
+        label: 'Unit 5: Teamwork & Sports',
+        left: `
+          <div class="page-header">
+            <div><span class="unit-badge">UNIT 5</span><h2 class="page-title">Teamwork & Chores</h2></div>
+            <span class="ar-pill font-arabic">العمل الجماعي</span>
+          </div>
+          <div class="box-light">
+            <div class="box-title">Lesson 1: Teamwork & Chores</div>
+            <div class="chip-wrap">
+              ${chip('Tidy up', '🧹', 'teal')} ${chip('share', '🤝', 'amber')} ${chip('win', '🏆', 'amber')}
+              ${chip('plant', '🌱', 'teal')} ${chip('donate', '🎁', 'rose')} ${chip('cheer', '📣', 'teal')}
+            </div>
+          </div>
+          <div class="popup-card box-amber stack-sm">
+            <div class="box-title">Lesson 2: Teamwork at School</div>
+            <div class="chip-wrap">
+              ${chip('puddle', '💧', 'blue')} ${chip('bridge', '🌉')} ${chip('poster', '🖼️')}
+              ${chip('library', '📚', 'teal')} ${chip('teamwork', '🤝', 'teal')} ${chip('dog', '🐶')}
+            </div>
+            <div class="box-title" style="margin-top:4px;">Action Verbs:</div>
+            <div class="chip-wrap">
+              ${chip('answer')} ${chip('help')} ${chip('fix')} ${chip('plan')} ${chip('find')} ${chip('agree')}
+            </div>
+          </div>
+          <div class="page-foot">Page 13 • Unit 5</div>
+        `,
+        right: `
+          <div class="page-header">
+            <div><span class="unit-badge teal">UNIT 5</span><h2 class="page-title">Sports, Hard/Soft G & Community</h2></div>
+            <span class="ar-pill amber font-arabic">الرياضة</span>
+          </div>
+          <div class="box-light">
+            <div class="box-title">Lesson 3: Teamwork in Sports</div>
+            <div class="chip-wrap">
+              ${chip('coach', '🧢', 'teal')} ${chip('football', '⚽', 'teal')} ${chip('team', '🤝', 'amber')}
+              ${chip('friends', '🧑‍🤝‍🧑', 'amber')} ${chip('sport', '🏅', 'teal')} ${chip('alone', '🧍', 'rose')}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="box-teal">
+              <div class="box-title">Hard 'g' /g/</div>
+              <div class="chip-wrap">${chip('game', '🎮')} ${chip('dog', '🐶')} ${chip('gum')} ${chip('green', '🟢')} ${chip('good', '👍')}</div>
+            </div>
+            <div class="box-amber">
+              <div class="box-title">Soft 'g' /dʒ/</div>
+              <div class="chip-wrap">${chip('giraffe', '🦒', 'amber')} ${chip('Egypt', '🇪🇬', 'amber')} ${chip('page', '📄', 'amber')} ${chip('huge', '', 'amber')} ${chip('magic', '✨', 'amber')}</div>
+            </div>
+          </div>
+          <div class="popup-card box-navy">
+            <div class="box-title" style="color:#fde68a;">Lesson 4: I Help My Community</div>
+            <div class="chip-wrap">
+              ${chip('people', '👥', 'dark')} ${chip('tree', '🌳', 'dark')} ${chip('toys', '🧸', 'dark')}
+              ${chip('flowers', '🌸', 'dark')} ${chip('street', '🛣️', 'dark')} ${chip('children', '👧', 'dark')}
+            </div>
+          </div>
+          <div class="page-foot right">Page 14 • Unit 5</div>
+        `
+      },
+
+      // SPREAD 8: QUIZ
+      { label: 'Quick Quiz / اختبار سريع', isQuiz: true, html: '' }
+    ];
+
+    // =========================================================
+    // 3. INTERACTIVE 5-QUESTION QUIZ
+    // =========================================================
+    const quizQuestions = [
+      { q: '1. She ______ tall and friendly.', ar: 'اختر الفعل الصحيح (am / is / are)', options: ['am', 'is', 'are'], answer: 'is' },
+      { q: '2. That is Sara. ______ cat is friendly.', ar: 'اختر صفة الملكية المناسبة', options: ['My', 'His', 'Her'], answer: 'Her' },
+      { q: '3. Which word has the /ph/ = /f/ sound?', ar: 'أي كلمة تحتوي على صوت /f/؟', options: ['phone', 'whale', 'duck'], answer: 'phone' },
+      { q: '4. Yesterday, we ______ to the zoo.', ar: 'الماضي البسيط من الفعل go', options: ['go', 'went', 'goed'], answer: 'went' },
+      { q: '5. Which word has the Soft "g" /dʒ/ sound?', ar: 'أي كلمة تحتوي على حرف g خفيف؟', options: ['game', 'green', 'giraffe'], answer: 'giraffe' }
+    ];
+
+    let quizState = { answers: {} };
+
+    function renderQuizHtml() {
+      const answeredCount = Object.keys(quizState.answers).length;
+      const score = quizQuestions.reduce((acc, q, i) => acc + (quizState.answers[i] === q.answer ? 1 : 0), 0);
+
+      const cardsHtml = quizQuestions.map((item, idx) => {
+        const picked = quizState.answers[idx];
+        const safeQ = item.q.replace(/______/g, 'blank').replace(/'/g, "\\'");
+        const cardCls = picked ? (picked === item.answer ? 'ok' : 'bad') : '';
+        return `
+          <div class="quiz-card ${cardCls}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+              <div>
+                <div class="s-en">${item.q}</div>
+                <div class="s-ar font-arabic">${item.ar}</div>
+              </div>
+              <button type="button" onclick="speakText('${safeQ}', this)" class="speakable s-ico" style="cursor:pointer;">🔊</button>
+            </div>
+            <div class="chip-wrap">
+              ${item.options.map(opt => {
+                let cls = '';
+                if (picked === opt) cls = opt === item.answer ? 'picked-ok' : 'picked-bad';
+                return `<button type="button" onclick="answerQuiz(${idx}, '${opt}', this)" class="speakable opt-btn ${cls}">${opt} ${picked === opt ? (opt === item.answer ? '✅' : '❌') : ''}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="quiz-wrap">
+          <div class="page-header">
+            <div><span class="unit-badge amber">REVIEW & QUIZ</span><h2 class="page-title">🎯 Interactive Quick Quiz</h2></div>
+            <div class="popup-card" style="background:var(--navy);color:#fde68a;font-weight:800;padding:0.4rem 0.9rem;border-radius:12px;border:2px solid #fde68a;font-size:0.85rem;">
+              Score: ${score} / ${quizQuestions.length}
+            </div>
+          </div>
+          <div class="quiz-grid">${cardsHtml}</div>
+          <div style="margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;">
+            <div class="font-arabic" style="font-size:0.88rem;font-weight:800;color:#0f766e;">
+              ${answeredCount === quizQuestions.length
+                ? (score === 5 ? '🎉 ممتاز جداً! درجة كاملة!' : `👏 أحسنت! نتيجتك ${score} من 5`)
+                : 'اضغط على الإجابة الصحيحة لسماعها وحساب درجتك!'}
+            </div>
+            <button type="button" onclick="resetQuiz()" class="ctrl-btn btn-speed">🔄 إعادة الاختبار / Reset</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(idx, option, el) {
+      speakText(option, el);
+      quizState.answers[idx] = option;
+      const allAnswered = Object.keys(quizState.answers).length === quizQuestions.length;
+      const score = quizQuestions.reduce((acc, q, i) => acc + (quizState.answers[i] === q.answer ? 1 : 0), 0);
+      renderSpread(currentSpread, false);
+      if (allAnswered && score >= 4) {
+        launchConfetti();
+        setTimeout(() => speakText(`Great job! Your score is ${score} out of 5!`), 450);
+      }
+    }
+    function resetQuiz() { quizState = { answers: {} }; renderSpread(currentSpread, false); }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: 8 + Math.random() * 6, h: 8 + Math.random() * 6,
+        color: ['#f59e0b', '#14b8a6', '#fde047', '#0f2544', '#fb7185'][Math.floor(Math.random() * 5)],
+        vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3, rot: Math.random() * Math.PI
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += 0.1;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 110) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    // =========================================================
+    // 4. NAVIGATION & 3D PARALLAX
+    // =========================================================
+    let currentSpread = 0;
+
+    function renderSpread(index, animate = true, direction = 'next') {
+      const spreadEl = document.getElementById('book-spread');
+      const s = spreads[index];
+
+      const applyContent = () => {
+        spreadEl.classList.remove('cover-mode', 'flipping-next', 'flipping-prev');
+        if (s.isCover) {
+          spreadEl.classList.add('cover-mode');
+          spreadEl.style.gridTemplateColumns = '1fr';
+          spreadEl.innerHTML = s.html;
+        } else if (s.isQuiz) {
+          spreadEl.style.gridTemplateColumns = '1fr';
+          spreadEl.innerHTML = renderQuizHtml();
+        } else {
+          spreadEl.style.gridTemplateColumns = '';
+          spreadEl.innerHTML = `
+            <div class="book-spine-shadow"></div>
+            <section class="book-page page-left">
+              ${s.left}
+              <div class="page-corner-btn page-corner-left" title="Previous Page" onclick="prevSpread()"></div>
+            </section>
+            <section class="book-page page-right">
+              ${s.right}
+              <div class="page-corner-btn page-corner-right" title="Next Page" onclick="nextSpread()"></div>
+            </section>
+          `;
+        }
+        document.getElementById('page-indicator').textContent = `${index + 1}/${spreads.length} • ${s.label}`;
+        document.getElementById('unit-jump').value = String(index);
+        document.getElementById('prev-btn').disabled = index === 0;
+        document.getElementById('next-btn').disabled = index === spreads.length - 1;
+        try { enhanceSpread(index); } catch (e) { console.warn('enhance failed', e); }
+      };
+
+      if (!animate) { applyContent(); return; }
+      spreadEl.classList.add(direction === 'next' ? 'flipping-next' : 'flipping-prev');
+      setTimeout(applyContent, 200);
+    }
+
+    function goToSpread(idx) {
+      if (idx < 0 || idx >= spreads.length || idx === currentSpread) return;
+      const dir = idx > currentSpread ? 'next' : 'prev';
+      currentSpread = idx;
+      renderSpread(currentSpread, true, dir);
+    }
+    function nextSpread() { goToSpread(currentSpread + 1); }
+    function prevSpread() { goToSpread(currentSpread - 1); }
+
+    document.getElementById('next-btn').addEventListener('click', nextSpread);
+    document.getElementById('prev-btn').addEventListener('click', prevSpread);
+    document.getElementById('unit-jump').addEventListener('change', (e) => goToSpread(parseInt(e.target.value, 10)));
+
+    document.getElementById('speed-toggle').addEventListener('click', () => {
+      speechRate = speechRate === 1.0 ? 0.7 : 1.0;
+      document.getElementById('speed-label').textContent = speechRate === 0.7 ? '0.7x بطيء' : '1.0x عادي';
+      speakText(speechRate === 0.7 ? 'Slow speed' : 'Normal speed');
+    });
+
+    document.getElementById('test-sound-btn').addEventListener('click', runSoundTest);
+
+    document.getElementById('mute-toggle').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+      if (!isMuted) speakText('Sound is on!');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSpread();
+      if (e.key === 'ArrowLeft') prevSpread();
+    });
+
+    // Gentle 3D parallax tilt on desktop
+    const bookWrapper = document.getElementById('book-wrapper');
+    document.addEventListener('mousemove', (e) => {
+      if (window.innerWidth < 820) return;
+      const rx = ((window.innerHeight / 2 - e.clientY) / window.innerHeight) * 3;
+      const ry = ((e.clientX - window.innerWidth / 2) / window.innerWidth) * 3.5;
+      bookWrapper.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    });
+
+    window.onload = function () {
+      initSpeechVoices();
+      initUpgrade();
+      renderSpread(0, false);
+    };
+  </script>
+</body>
+</html>
