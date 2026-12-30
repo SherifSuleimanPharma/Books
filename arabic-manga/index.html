@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161d">
+<meta name="description" content="منصة تعليمية تفاعلية بستايل المانجا لمادة اللغة العربية — الصف الخامس الابتدائي، الترم الأول — مبنية من ملزمة امتحانات الأضواء بالإجابات.">
+<title>مانجا العربي — الصف الخامس الابتدائي</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#view">تخطَّ إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/" aria-label="الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="#e8453c"/><path d="M12 26c3-9 6-12 8-12s5 3 8 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="20" cy="13" r="3.4" fill="#fff"/></svg>
+      </span>
+      <span class="brand-txt"><b>مانجا العربي</b><i>خامس ابتدائي · الترم الأول</i></span>
+    </a>
+
+    <nav class="nav" id="mainNav" aria-label="التنقل الرئيسي">
+      <a href="#/" data-nav="home">الرئيسية</a>
+      <a href="#/index" data-nav="index">فهرس المنهج</a>
+      <a href="#/dictionary" data-nav="dictionary">القاموس</a>
+      <a href="#/achievements" data-nav="achievements">الإنجازات</a>
+      <a href="#/exam" data-nav="exam">الاختبار النهائي</a>
+    </nav>
+
+    <div class="hud">
+      <span class="hud-pill" id="hudPoints" title="مجموع النقاط"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#f5b731"/></svg><b id="ptsVal">0</b></span>
+      <span class="hud-pill" id="hudBadges" title="الشارات"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 14.4 6.9 17.2 8.2 11.6 4 7.8l5.6-.6z" fill="#e8453c"/></svg><b id="bdgVal">0</b></span>
+      <button class="icon-btn" id="soundBtn" type="button" title="الصوت" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 010 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="ink-line" aria-hidden="true"></div>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<footer class="foot">
+  <p><b>مانجا العربي</b> — منصة تعليمية تفاعلية مبنية من ملزمة امتحانات اللغة العربية (٤٧ صفحة، ١٠ نماذج بالإجابات).</p>
+  <p class="foot-sub">المحتوى التعليمي من الملزمة نفسها. الأقسام المكتوب عليها «أجب بنفسك» مالهاش إجابة نموذجية، والمنصة بتقول كده بصراحة. كل حاجة محفوظة على جهازك في المتصفح بس.</p>
+  <button class="btn ghost small" id="resetBtn" type="button">إعادة ضبط التقدم</button>
+</footer>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot" hidden></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
